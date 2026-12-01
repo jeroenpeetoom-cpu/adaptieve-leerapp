@@ -24,7 +24,17 @@ export const PLEKRICHTINGEN: { label: string; waarde: Plekrichting[] }[] = [
   { label: 'Benoemen: "Wat ligt hier?"', waarde: ['benoemen'] },
 ]
 
-type Tikmodus = { soort: 'plaats'; plekId: string } | { soort: 'afdekken' } | null
+type Tikmodus =
+  | {
+      soort: 'plaats'
+      plekId: string
+      /** Waar de plek stond, om terug te zetten bij Annuleren. */
+      oud: Pick<Plek, 'x' | 'y' | 'alternatieven'>
+      /** Er is al getikt: nu controleren, opnieuw tikken verschuift. */
+      geplaatst: boolean
+    }
+  | { soort: 'afdekken' }
+  | null
 
 /** De kaart met genummerde stippen. Tikken plaatst een plek; in de afdekstand trek je een vakje over tekst. */
 function KaartMetPlekken({
@@ -36,6 +46,7 @@ function KaartMetPlekken({
   onVak,
   onKies,
   groot,
+  plaatsen = null,
 }: {
   kaart: Kaart
   plekken: Plek[]
@@ -47,6 +58,8 @@ function KaartMetPlekken({
   onVak: ((vak: Rechthoek | { x: number; y: number }) => void) | null
   onKies: (plekId: string) => void
   groot: boolean
+  /** De plek die nu geplaatst wordt: de andere nummers gaan opzij, zodat je er dwars doorheen tikt. */
+  plaatsen?: string | null
 }) {
   const [slepen, setSlepen] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null)
   const positie = (e: PointerEvent<HTMLDivElement>) => {
@@ -95,15 +108,18 @@ function KaartMetPlekken({
             p.y !== null && (
               <button
                 key={p.id}
-                className={`kaartstip ${gekozen === p.id ? 'gekozen' : ''} ${p.alternatieven.length > 0 ? 'twijfel' : ''}`}
+                className={`kaartstip ${gekozen === p.id || plaatsen === p.id ? 'gekozen' : ''} ${p.alternatieven.length > 0 ? 'twijfel' : ''} ${
+                  plaatsen ? (plaatsen === p.id ? 'kaartstip-plaatsen' : 'kaartstip-opzij') : ''
+                }`}
                 style={{ left: `${p.x * 100}%`, top: `${p.y * 100}%` }}
+                tabIndex={plaatsen ? -1 : undefined}
                 onClick={(e) => {
                   e.stopPropagation()
                   onKies(p.id)
                 }}
                 aria-label={`${i + 1}: ${p.naam}`}
               >
-                {i + 1}
+                {plaatsen && plaatsen !== p.id ? '' : i + 1}
               </button>
             ),
         )}
@@ -289,9 +305,8 @@ export function TopoBronScherm({ bronId, onTerug }: { bronId: string; onTerug: (
     }
     await echteDb.plekken.add(plek)
     setPlekken((p) => [...p, plek])
-    setTikmodus({ soort: 'plaats', plekId: plek.id })
+    startPlaatsen(plek)
     if (kaart.blind) setBewerken(plek.id)
-    naarKaart()
   }
 
   async function tik(x: number, y: number) {
@@ -299,8 +314,26 @@ export function TopoBronScherm({ bronId, onTerug }: { bronId: string; onTerug: (
     const plek = plekken.find((p) => p.id === tikmodus.plekId)
     // Aantikken wijst de plek zelf aan (het stipje of de rivier); daar wordt niets afgedekt.
     if (plek) await wijzig(plek, { x, y, alternatieven: [] })
+    // Nog niet klaar: eerst kijken of hij goed staat; opnieuw tikken verschuift hem.
+    setTikmodus({ ...tikmodus, geplaatst: true })
+  }
+
+  function startPlaatsen(plek: Plek) {
+    setTikmodus({ soort: 'plaats', plekId: plek.id, oud: { x: plek.x, y: plek.y, alternatieven: plek.alternatieven }, geplaatst: false })
+    naarKaart()
+  }
+
+  function plaatsenKlaar() {
+    if (tikmodus?.soort !== 'plaats') return
     setTikmodus(null)
     naarRegel(tikmodus.plekId)
+  }
+
+  async function plaatsenAnnuleren() {
+    if (tikmodus?.soort !== 'plaats') return
+    const plek = plekken.find((p) => p.id === tikmodus.plekId)
+    if (plek && tikmodus.geplaatst) await wijzig(plek, tikmodus.oud)
+    setTikmodus(null)
   }
 
   /** De blinde kaart opnieuw maken van het origineel, met alle af te dekken stukken. */
@@ -434,12 +467,25 @@ export function TopoBronScherm({ bronId, onTerug }: { bronId: string; onTerug: (
             <div className="modusbalk" role="status">
               {tikmodus.soort === 'plaats' ? (
                 <>
-                  <p>
-                    👆 Tik op de kaart waar <strong>{plekken.find((p) => p.id === tikmodus.plekId)?.naam || 'de nieuwe plek'}</strong> ligt: op
-                    het stipje, de rivier of in het gebied.
-                  </p>
+                  {/* Kort houden: de balk blijft boven de kaart staan en mag er zo min mogelijk van bedekken. */}
+                  {tikmodus.geplaatst ? (
+                    <p>
+                      Staat <strong>{plekken.find((p) => p.id === tikmodus.plekId)?.naam || 'de nieuwe plek'}</strong> goed? Anders tik je
+                      opnieuw.
+                    </p>
+                  ) : (
+                    <p>
+                      👆 Tik waar <strong>{plekken.find((p) => p.id === tikmodus.plekId)?.naam || 'de nieuwe plek'}</strong> ligt. Andere
+                      stipjes zitten niet in de weg.
+                    </p>
+                  )}
                   <div className="knoppen">
-                    <button className="knop knop-rustig" onClick={() => setTikmodus(null)}>
+                    {tikmodus.geplaatst && (
+                      <button className="knop" onClick={plaatsenKlaar}>
+                        ✓ Zo is het goed
+                      </button>
+                    )}
+                    <button className="knop knop-rustig" onClick={() => void plaatsenAnnuleren()}>
                       Annuleren
                     </button>
                   </div>
@@ -461,7 +507,8 @@ export function TopoBronScherm({ bronId, onTerug }: { bronId: string; onTerug: (
               )}
             </div>
           )}
-          <div ref={kaartRef}>
+          {/* Bij het naar de kaart schuiven ruimte laten voor de balk erboven. */}
+          <div ref={kaartRef} style={{ scrollMarginTop: tikmodus ? '7rem' : undefined }}>
             <KaartMetPlekken
               kaart={kaart}
               plekken={bevestigd ? plekken.filter((p) => tikmodus?.soort === 'plaats' && p.id === tikmodus.plekId) : plekken}
@@ -474,6 +521,7 @@ export function TopoBronScherm({ bronId, onTerug }: { bronId: string; onTerug: (
                 naarRegel(id)
               }}
               groot={groot}
+              plaatsen={tikmodus?.soort === 'plaats' ? tikmodus.plekId : null}
             />
           </div>
           <div className="knoppen">
@@ -510,10 +558,7 @@ export function TopoBronScherm({ bronId, onTerug }: { bronId: string; onTerug: (
                       </label>
                       <button
                         className="link"
-                        onClick={() => {
-                          setTikmodus({ soort: 'plaats', plekId: p.id })
-                          naarKaart()
-                        }}
+                        onClick={() => startPlaatsen(p)}
                       >
                         {p.x === null ? '👆 Aantikken' : 'Verplaatsen'}
                       </button>
@@ -623,10 +668,7 @@ export function TopoBronScherm({ bronId, onTerug }: { bronId: string; onTerug: (
                           </button>
                           <button
                             className="knop knop-rustig"
-                            onClick={() => {
-                              setTikmodus({ soort: 'plaats', plekId: p.id })
-                              naarKaart()
-                            }}
+                            onClick={() => startPlaatsen(p)}
                           >
                             Verplaatsen
                           </button>

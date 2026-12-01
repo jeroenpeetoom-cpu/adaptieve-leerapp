@@ -1262,6 +1262,12 @@ select.invoer {
 
 .modusbalk .knoppen {
   margin-top: 0;
+  gap: 0.5rem;
+}
+
+.modusbalk .knop {
+  min-height: 2.5rem;
+  padding: 0.4rem 1rem;
 }
 
 /* De hele kaart past in het scherm onder de vraag en de knoppen; inzoomen schuift binnen dit vak. */
@@ -1961,4 +1967,20 @@ button.regelvak:disabled {
 
 .tafeldagdoel-klaar > span {
   color: var(--succes);
+}
+
+/* Tijdens het plaatsen gaan de andere nummers opzij: klein, doorzichtig en niet aan te tikken. */
+.kaartstip-opzij {
+  min-width: 0;
+  width: 0.55rem;
+  height: 0.55rem;
+  padding: 0;
+  border-width: 1px;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* De plek die je plaatst: zichtbaar, maar opnieuw tikken gaat naar de kaart (dan schuift hij mee). */
+.kaartstip-plaatsen {
+  pointer-events: none;
 }
