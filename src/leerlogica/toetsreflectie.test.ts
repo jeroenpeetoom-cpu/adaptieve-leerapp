@@ -1,9 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { beschrijfReflectie, gebruikteAanpakken, kiesVarianten, REFLECTIEVRAGEN, reflectieNodig, type Leeritem, type Poging } from './index'
+import { vandaagToets, beschrijfReflectie, gebruikteAanpakken, kiesVarianten, REFLECTIEVRAGEN, reflectieNodig, type Leeritem, type Poging } from './index'
 
 const bron = (toetsdag: string | null, extra = {}) => ({ toetsdag, afgerond: false, ...extra })
 
 describe('wanneer de reflectie na de toets nodig is', () => {
+  it('kan op de toetsdag zelf al, als hij wil, en niet meer als hij al terugkeek', () => {
+    expect(vandaagToets(bron('2026-10-08'), '2026-10-08')).toBe(true)
+    expect(vandaagToets(bron('2026-10-08'), '2026-10-07')).toBe(false)
+    expect(vandaagToets(bron('2026-10-08', { toetsGereflecteerd: '2026-10-08' }), '2026-10-08')).toBe(false)
+    expect(reflectieNodig(bron('2026-10-08', { toetsGereflecteerd: '2026-10-08' }), '2026-10-09')).toBe(false)
+  })
   it('vanaf de dag na de toets, niet op de toetsdag zelf', () => {
     expect(reflectieNodig(bron('2026-10-08'), '2026-10-08')).toBe(false)
     expect(reflectieNodig(bron('2026-10-08'), '2026-10-09')).toBe(true)

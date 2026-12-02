@@ -26,10 +26,12 @@ interface Props {
   leeritems: Leeritem[]
   onKlaar: () => void
   onTerug: () => void
+  /** Geopend op de toetsdag zelf: "nog niet" gaat dan gewoon terug (spec na de toets, beslissing 5). */
+  opToetsdag?: boolean
 }
 
 /** Na de toets: is hij geweest, drie korte vragen, en dan onthouden of klaar (spec na-de-toets). */
-export function ToetsReflectie({ bron, leeritems, onKlaar, onTerug }: Props) {
+export function ToetsReflectie({ bron, leeritems, onKlaar, onTerug, opToetsdag = false }: Props) {
   const [stap, setStap] = useState<Stap>('geweest')
   const [pogingen, setPogingen] = useState<Poging[] | null>(null)
   const [varianten, setVarianten] = useState<Varianten | null>(null)
@@ -103,11 +105,16 @@ export function ToetsReflectie({ bron, leeritems, onKlaar, onTerug }: Props) {
 
       {stap === 'geweest' && (
         <>
-          <p className="vraag">Is de toets van {datum(bron.toetsdag!)} geweest?</p>
+          <p className="vraag">{opToetsdag ? 'Heb je de toets van vandaag al gehad?' : `Is de toets van ${datum(bron.toetsdag!)} geweest?`}</p>
           <div className="knoppen">
             <button className="knop" onClick={() => setStap('kennis')}>
               Ja
             </button>
+            {opToetsdag && (
+              <button className="knop knop-rustig" onClick={onTerug}>
+                Nee, nog niet
+              </button>
+            )}
             <button className="knop knop-rustig" onClick={() => setStap('verzet')}>
               Nee, hij is verzet
             </button>

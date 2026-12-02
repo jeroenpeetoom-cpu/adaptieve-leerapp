@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Leerling } from '../bronnen/leerling'
 import { bronInfo, leeritemsVanBron } from '../bronnen/leeritems'
 import type { Bron, Plek, Woordpaar } from '../bronnen/model'
-import { DAGDOEL_RONDES, kalenderdag, rondesVandaag, STANDAARD_INSTELLINGEN } from '../leerlogica'
+import { DAGDOEL_RONDES, kalenderdag, vandaagToets, rondesVandaag, STANDAARD_INSTELLINGEN } from '../leerlogica'
 import { echteDb } from '../opslag/database'
 import { verwijderBron } from '../opslag/verwijderen'
 import { GROEPSCODE, haalGedeeldeBronnen } from '../opslag/delen'
@@ -74,6 +74,7 @@ export function Start({ leerling, onInstellingen, onInzichten, onNieuweBron, onO
   const leeritems = bronnen.flatMap((b) => leeritemsVanBron(b, paren, plekken))
   const info = bronnen.map((b) => bronInfo(b, vandaag))
   const wachtend = bronnen.filter((b) => info.find((i) => i.bronId === b.id)?.wachtOpReflectie)
+  const toetsVandaag = bronnen.filter((b) => vandaagToets(b, vandaag))
 
   const reflectieBron = bronnen.find((b) => b.id === reflectieVoor)
   if (reflectieBron) {
@@ -86,6 +87,7 @@ export function Start({ leerling, onInstellingen, onInzichten, onNieuweBron, onO
           void laad()
         }}
         onTerug={() => setReflectieVoor(null)}
+        opToetsdag={reflectieBron.toetsdag === vandaag}
       />
     )
   }
@@ -109,8 +111,14 @@ export function Start({ leerling, onInstellingen, onInzichten, onNieuweBron, onO
         leeritems={leeritems}
         bronnen={info}
         boven={
-          wachtend.length > 0 ? (
+          wachtend.length + toetsVandaag.length > 0 ? (
             <section className="kaart afrondkaarten">
+              {toetsVandaag.map((b) => (
+                <button key={b.id} className="bron-knop afrondkaart" onClick={() => setReflectieVoor(b.id)}>
+                  <strong>📝 Vandaag toets: {b.naam}. Al gehad?</strong>
+                  <span className="gedempt">Kijk dan nu terug, nu je het nog weet. Nog niet geweest? Dan kun je gewoon oefenen.</span>
+                </button>
+              ))}
               {wachtend.map((b) => (
                 <button key={b.id} className="bron-knop afrondkaart" onClick={() => setReflectieVoor(b.id)}>
                   <strong>

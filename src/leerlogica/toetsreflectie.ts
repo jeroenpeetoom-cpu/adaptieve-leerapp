@@ -138,6 +138,11 @@ export function reflectieNodig(bron: { toetsdag: string | null; afgerond: boolea
   return bron.toetsdag !== null && bron.toetsdag < vandaag && !bron.afgerond && bron.toetsGereflecteerd !== bron.toetsdag
 }
 
+/** Op de toetsdag zelf: de leerling mag al terugkijken als de toets geweest is (spec na de toets, beslissing 5). */
+export function vandaagToets(bron: { toetsdag: string | null; afgerond: boolean; toetsGereflecteerd?: string }, vandaag: string): boolean {
+  return bron.toetsdag === vandaag && !bron.afgerond && bron.toetsGereflecteerd !== bron.toetsdag
+}
+
 function hash(tekst: string): number {
   let h = 2166136261
   for (let i = 0; i < tekst.length; i++) h = Math.imul(h ^ tekst.charCodeAt(i), 16777619)
