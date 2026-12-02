@@ -34,7 +34,7 @@ interface Props {
   /** Andere plekken om uit te kiezen bij meerkeuze (de goede zit er niet in). */
   andereOpties: Leeritem[]
   zaad: string
-  /** Hint met een anker en/of het eigen geheugenbeeld; zonder anker de ligging op de kaart. */
+  /** Hint met een anker; zonder anker de ligging op de kaart. */
   hint: string | null
   /** Het leeritem is nieuw: de eerste tik is een gok. */
   nieuw: boolean
@@ -46,6 +46,15 @@ interface Props {
 }
 
 /** Aanwijzen: "Waar ligt …?" De leerling tikt op de blinde kaart. */
+/** De vraag na een foute tik wisselt van woorden, zodat hij niet steeds hetzelfde leest. */
+const HULPVRAGEN = ['Wat helpt je nu?', 'Welke hulp kies je?', 'Waarmee kom je verder?', 'Wat heb je nodig om het te vinden?']
+
+function hash(tekst: string): number {
+  let h = 0
+  for (const c of tekst) h = (h * 31 + c.charCodeAt(0)) | 0
+  return h
+}
+
 export function Aanwijzen({ item, kaart, vorm, hulp, afgesloten, laatste, leermoment, bezig, andereOpties, zaad, hint, nieuw, toets, onAntwoord, onHulp, onVolgende }: Props) {
   const [zoom, setZoom] = useState(1)
   const vensterRef = useRef<HTMLDivElement>(null)
@@ -71,6 +80,8 @@ export function Aanwijzen({ item, kaart, vorm, hulp, afgesloten, laatste, leermo
   }, [zoom])
   const index = ZOOMSTAPPEN.indexOf(zoom)
   const [hulpOpen, setHulpOpen] = useState(false)
+  /** Hulp die de leerling bij deze vraag al koos; "laat zien" kan pas na een andere hulp (spec topografie). */
+  const [gekozen, setGekozen] = useState<('met hint' | 'herkend')[]>([])
   const plek = item.plek!
   const verhouding = kaart.hoogte / kaart.breedte
   const tik = leesTik(laatste?.antwoord ?? null)
@@ -94,15 +105,31 @@ export function Aanwijzen({ item, kaart, vorm, hulp, afgesloten, laatste, leermo
     onAntwoord(`${x.toFixed(4)},${y.toFixed(4)}`, oordeel)
   }
 
+  // Na een foute tik biedt de app meteen hulp aan; de leerling kiest zelf welke (spec topografie, hulp na een fout).
+  const naFout = !!laatste && !afgesloten && !leermoment && laatste.oordeel !== 'goed'
+  const menuOpen = !afgesloten && !leermoment && (hulpOpen || (naFout && gekozen.length === 0))
+  const hintGezien = gekozen.includes('met hint')
+
+  function kies(soort: 'met hint' | 'herkend' | 'na voorbeeld') {
+    if (soort !== 'na voorbeeld') setGekozen((g) => [...g, soort])
+    // Na een fout staat de hint al als hulp vast; tonen is dan alleen nog lokaal.
+    if (!(soort === 'met hint' && hulp !== 'vrij opgehaald')) onHulp(soort)
+    setHulpOpen(false)
+  }
+
   let feedback: string | null = null
   if (leermoment) feedback = `Nieuw: hier ligt ${item.vraag}. Kijk goed waar het is; straks vraag ik het je nog een keer.`
   else if (laatste) {
     if (laatste.oordeel === 'goed') feedback = laatste.hulp === 'vrij opgehaald' ? 'Goed zo, dat wist je helemaal zelf!' : 'Goed! Je had er hulp bij, dus het komt snel terug.'
-    else if (!afgesloten && laatste.oordeel === 'bijna' && tik) feedback = `Bijna! Iets meer naar het ${windrichting(tik, plek, verhouding)}.`
-    else if (!afgesloten) feedback = `Dat is het niet. Hint: ${hint ?? `het ligt ${omschrijfLigging(plek)}.`}`
+    else if (!afgesloten && hulp === 'na voorbeeld') feedback = `Hier ligt ${item.vraag}. Tik er nu zelf op.`
+    else if (!afgesloten && vorm === 'meerkeuze') feedback = 'Het is een van deze vier. Tik op de goede letter.'
+    else if (!afgesloten) {
+      const begin = laatste.oordeel === 'bijna' && tik ? `Bijna! Iets meer naar het ${windrichting(tik, plek, verhouding)}.` : 'Dat is het niet.'
+      feedback = hintGezien ? `${begin} Hint: ${hint ?? `het ligt ${omschrijfLigging(plek)}.`}` : `${begin} ${HULPVRAGEN[Math.abs(hash(zaad)) % HULPVRAGEN.length]}`
+    }
     else if (laatste.oordeel === 'niet geweten') feedback = `Geeft niet. Hier ligt ${item.vraag}. Het komt straks terug.`
     else feedback = `Hier ligt ${item.vraag}. Het komt straks terug.`
-  } else if (hulp === 'met hint') feedback = `Hint: ${hint ?? `het ligt ${omschrijfLigging(plek)}.`}`
+  } else if (hintGezien) feedback = `Hint: ${hint ?? `het ligt ${omschrijfLigging(plek)}.`}`
   else if (hulp === 'na voorbeeld') feedback = `Hier ligt ${item.vraag}. Tik er nu zelf op.`
 
   return (
@@ -137,23 +164,23 @@ export function Aanwijzen({ item, kaart, vorm, hulp, afgesloten, laatste, leermo
           {!toets && (
             <>
               <span aria-hidden="true">·</span>
-              <button className="link" aria-expanded={hulpOpen} disabled={bezig || hulp === 'na voorbeeld'} onClick={() => setHulpOpen(!hulpOpen)}>
+              <button className="link" aria-expanded={menuOpen} disabled={bezig || hulp === 'na voorbeeld' || menuOpen} onClick={() => setHulpOpen(!hulpOpen)}>
                 Hulp
               </button>
             </>
           )}
         </p>
       )}
-      {hulpOpen && !afgesloten && !leermoment && (
-        <div className="hulpmenu" role="group" aria-label="Kies hulp">
-          <button type="button" className="knop knop-rustig" disabled={hulp !== 'vrij opgehaald'} onClick={() => (onHulp('met hint'), setHulpOpen(false))}>
-            Geef een hint
+      {menuOpen && (
+        <div className="hulpmenu hulpmenu-rij" role="group" aria-label="Kies hulp">
+          <button type="button" className="knop knop-rustig" disabled={bezig || hintGezien} onClick={() => kies('met hint')}>
+            💡 Hint
           </button>
-          <button type="button" className="knop knop-rustig" onClick={() => (onHulp('herkend'), setHulpOpen(false))}>
-            Laat me kiezen uit vier plekken
+          <button type="button" className="knop knop-rustig" disabled={bezig || vorm === 'meerkeuze'} onClick={() => kies('herkend')}>
+            🔤 Kies uit 4
           </button>
-          <button type="button" className="knop knop-rustig" onClick={() => (onHulp('na voorbeeld'), setHulpOpen(false))}>
-            Laat zien waar het ligt
+          <button type="button" className="knop knop-rustig" disabled={bezig || gekozen.length === 0} title={gekozen.length === 0 ? 'Probeer eerst een andere hulp' : undefined} onClick={() => kies('na voorbeeld')}>
+            📍 Laat zien
           </button>
         </div>
       )}

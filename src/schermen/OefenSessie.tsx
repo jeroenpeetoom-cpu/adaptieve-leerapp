@@ -28,6 +28,7 @@ import {
   checkinNodig,
   checkinVraag,
   CHECKIN_PLANNEN,
+  checkinPlannen,
   lastigTotNu,
   begripUitGetypt,
   regelsteun,
@@ -335,7 +336,7 @@ export function OefenSessie({
         </p>
         <p className="reflectie-vraag">{checkinVraag(checkinVariant, lastig, gedaan)}</p>
         <div className="opties-lijst">
-          {CHECKIN_PLANNEN.filter((p) => lastig > 0 || p.id !== 'beeld').map((p) => (
+          {checkinPlannen(toestand.leeritems.some((i) => i.soort === 'woordpaar'), toestand.leeritems.some((i) => i.soort === 'plek'), lastig).map((p) => (
             <button key={p.id} className="knop knop-rustig optie" disabled={bezig} onClick={() => void kies(p.id)}>
               {p.tekst}
             </button>
@@ -482,27 +483,18 @@ export function OefenSessie({
     }
     return kiesAnkers({ naam: item.toegestaneAntwoorden[0], x: item.plek.x, y: item.plek.y }, [...bekend.values()], plekKaart.hoogte / plekKaart.breedte)
   })()
-  const topoLeermoment = (onKlaarBeeld: (b: Omit<Geheugenbeeld, 'id' | 'aangemaakt'> | null) => void) =>
+  // Een nieuwe plek: alleen laten zien waar hij ligt, zonder beeld te bouwen (spec topografie, geen beeld bouwen).
+  const nieuwePlek = () =>
     item.plek && plekKaart ? (
-      <Leermoment
-        key={item.id}
-        item={item}
-        strategie={(() => {
-          const s = strategiePerBron[item.bronId]
-          return s === 'geheugenroute' ? 'beelden koppelen' : s
-        })()}
-        voorgedaan={voorgedaan}
-        route={null}
-        routenaam=""
-        itemTekst={() => ''}
-        onKiesStrategie={(s, reden) => void onKiesStrategie(item.bronId, s, reden)}
-        onVoorgedaan={(s) => void onVoorgedaan(s)}
-        onMaakRoute={() => {}}
-        laatsteReflectie={laatsteReflectie}
-        steuntjeOpen={aantalBeelden['beelden koppelen'] < beeldenMetSteuntje}
-        topo={{ kaart: plekKaart, plek: item.plek, ankerzin: ankerzin(item.toegestaneAntwoorden[0], ankers), bestaandBeeld: geheugenbeelden[item.id] ?? null }}
-        onKlaar={onKlaarBeeld}
-      />
+      <div className="leermoment">
+        <h3>Nieuwe plek</h3>
+        <KaartUitsnede kaart={plekKaart} plek={item.plek} naam={item.toegestaneAntwoorden[0]} />
+        {ankers.length > 0 && <p className="ankerzin">🧭 {ankerzin(item.toegestaneAntwoorden[0], ankers)}</p>}
+        <p className="feedback">Kijk goed waar het ligt; straks vraag ik het je nog een keer.</p>
+        <button className="knop knop-breed" autoFocus onClick={() => void leermomentKlaar(null)}>
+          Volgende
+        </button>
+      </div>
     ) : null
 
   /** Een woord dat in één keer binnenkomt (en niet letter voor letter) is ingesproken of geplakt. */
@@ -527,7 +519,8 @@ export function OefenSessie({
   ).length
   const vondCodewoord =
     toestand.afgesloten && laatste?.oordeel === 'goed' && laatste.hulp === 'vrij opgehaald' && !laatste.antwoordZelfToegevoegd
-  const beeld = geheugenbeelden[item.id]
+  // Bij topo geen eigen beeld meer in de hint (spec topografie, geen beeld bouwen).
+  const beeld = item.soort === 'plek' ? undefined : geheugenbeelden[item.id]
   const bekend = eerderePogingen.some(
     (p) => p.leeritemId === item.id && p.oordeel === 'goed' && p.hulp === 'vrij opgehaald' && !p.antwoordZelfToegevoegd,
   )
@@ -635,7 +628,7 @@ export function OefenSessie({
   if (item.soort === 'plek' && item.plek && item.plek.richting === 'aanwijzen') {
     const kaart = kaarten[item.plek.kaartId]
     return (
-      <section className={`kaart sessie ${kaart && !leermoment ? 'sessie-twee' : ''}`} ref={sessieRef}>
+      <section className={`kaart sessie ${kaart ? 'sessie-twee' : ''}`} ref={sessieRef}>
         {bovenregel}
         {toets && <Toetsbanner toestand={toestand} />}
         {vondCodewoord && <CodewoordMelding />}
@@ -644,9 +637,7 @@ export function OefenSessie({
             {storing}
           </p>
         )}
-        {leermoment && kaart ? (
-          topoLeermoment((b) => void leermomentKlaar(b))
-        ) : kaart ? (
+        {kaart ? (
           <Aanwijzen
             key={`${item.id}-${toestand.huidige}`}
             item={item}
@@ -661,7 +652,7 @@ export function OefenSessie({
             zaad={pogingId}
             toets={toets}
             nieuw={isNieuwLeeritem(toestand, item.id) && !toestand.pogingen.some((p) => p.leeritemId === item.id)}
-            hint={[ankerhint(ankers), geheugenbeelden[item.id] ? `Denk aan je beeld: "${geheugenbeelden[item.id]}".` : null].filter(Boolean).join(' ') || null}
+            hint={ankerhint(ankers) || null}
             onAntwoord={(antwoord, oordeel) => void verstuur(antwoord, false, oordeel)}
             onHulp={hulp}
             onVolgende={() => void (leermoment ? leermomentKlaar(null) : naarVolgende())}
@@ -831,7 +822,7 @@ export function OefenSessie({
       )}
 
       {leermoment && benoemen ? (
-        topoLeermoment((b) => void leermomentKlaar(b))
+        nieuwePlek()
       ) : leermoment ? (
         <Leermoment
           key={item.id}

@@ -375,6 +375,21 @@ h2 {
   gap: 0.5rem;
   margin-top: 0.75rem;
 }
+/* Na een foute tik: de hulp op één rij, zodat de kaart in beeld blijft (spec topografie). */
+.hulpmenu-rij {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.25rem 0 0.75rem;
+}
+.hulpmenu-rij .knop {
+  flex: 1 1 auto;
+  width: auto;
+  font-size: 0.95rem;
+  padding: 0.5rem 0.5rem;
+  min-height: 2.75rem;
+  white-space: nowrap;
+}
 
 .uit {
   opacity: 0.5;

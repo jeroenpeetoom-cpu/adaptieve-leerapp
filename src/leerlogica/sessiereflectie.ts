@@ -57,8 +57,19 @@ export const CHECKIN_PLANNEN: Keuze[] = [
   { id: 'beeld', tekst: '🖼️ Bij een woord dat misgaat meteen een beeld maken' },
   { id: 'nadenken', tekst: '🧠 Eerst goed nadenken voordat ik "Weet ik niet" tik' },
   { id: 'letters', tekst: '🔤 Beter op de letters letten' },
+  { id: 'ankers', tekst: '🧭 Eerst kijken naar plekken die ik al ken' },
   { id: 'doorgaan', tekst: '✅ Zo doorgaan, het gaat goed' },
 ]
+
+/** Welke plannen passen: beeld en letters bij woorden, ankers bij topo (geen beeld bouwen bij topo). */
+export function checkinPlannen(metWoorden: boolean, metPlekken: boolean, lastig: number): Keuze[] {
+  return CHECKIN_PLANNEN.filter((p) => {
+    if (p.id === 'beeld') return metWoorden && lastig > 0
+    if (p.id === 'letters') return metWoorden
+    if (p.id === 'ankers') return metPlekken && lastig > 0
+    return true
+  })
+}
 
 /** De check-invraag, met het eigen bewijs, in een paar formuleringen. */
 export function checkinVraag(variant: number, lastig: number, totaal: number): string {

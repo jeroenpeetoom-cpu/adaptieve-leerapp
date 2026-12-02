@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { beantwoord, kiesSessiereflectie, startSessie, uitkomstVoornemen, volgende, type Leeritem } from './index'
+import { beantwoord, checkinPlannen, kiesSessiereflectie, startSessie, uitkomstVoornemen, volgende, type Leeritem } from './index'
 
 const w = (id: string): Leeritem => ({ id, soort: 'woordpaar', bronId: 'b', woordpaarId: `wp-${id}`, bronversie: 1, oefenrichting: { van: 'en', naar: 'nl' }, vraag: id, toegestaneAntwoorden: [`${id}-nl`] })
 const T = (m: number) => new Date(Date.UTC(2026, 9, 18, 10, m)).toISOString()
@@ -38,5 +38,16 @@ describe('reflectie na de sessie', () => {
     expect(kiesSessiereflectie(sessie(false), null, 'Europe/Amsterdam', null).variant).toBe('buiten')
     expect(kiesSessiereflectie(sessie(false), null, 'Europe/Amsterdam', { variant: 'buiten', dagenGeleden: 8 }).variant).toBe('vertrouwen')
     expect(kiesSessiereflectie(sessie(false), null, 'Europe/Amsterdam', { variant: 'buiten', dagenGeleden: 3 }).variant).toBe('misging')
+  })
+})
+
+describe('plannen bij de check-in', () => {
+  const ids = (w: boolean, p: boolean, lastig: number) => checkinPlannen(w, p, lastig).map((k) => k.id)
+  it('biedt bij alleen topo geen beeld of letters, wel de plekken die hij al kent', () => {
+    expect(ids(false, true, 2)).toEqual(['nadenken', 'ankers', 'doorgaan'])
+  })
+  it('biedt bij woorden het beeld alleen als er iets misging', () => {
+    expect(ids(true, false, 1)).toEqual(['beeld', 'nadenken', 'letters', 'doorgaan'])
+    expect(ids(true, false, 0)).toEqual(['nadenken', 'letters', 'doorgaan'])
   })
 })
