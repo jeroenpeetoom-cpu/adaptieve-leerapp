@@ -9,6 +9,9 @@ export const PUNTEN = {
   zelfTeruggehaald: 5,
   laterNogGeweten: 10,
   strategiestap: 20,
+  /** Tafels (spec bemanning, beslissing 5): volhouden per volle ronde, vooruitgang per beheerste som. */
+  tafelronde: 10,
+  tafelBeheerst: 5,
 } as const
 
 export interface Puntentelling {
@@ -17,6 +20,7 @@ export interface Puntentelling {
   zelfTeruggehaald: number
   laterNogGeweten: number
   strategie: number
+  tafels: number
   totaal: number
 }
 
@@ -30,6 +34,7 @@ export function telPunten(
   afgerondeMissies: number,
   strategiestappen: number,
   instellingen: Instellingen,
+  tafels: { rondes: number; beheerst: number } = { rondes: 0, beheerst: 0 },
 ): Puntentelling {
   const codewoorden = pogingen.filter((p) => p.oordeel === 'goed' && p.hulp === 'vrij opgehaald' && !p.antwoordZelfToegevoegd).length
   let zelf = 0
@@ -51,8 +56,9 @@ export function telPunten(
     zelfTeruggehaald: zelf * PUNTEN.zelfTeruggehaald,
     laterNogGeweten: later * PUNTEN.laterNogGeweten,
     strategie: strategiestappen * PUNTEN.strategiestap,
+    tafels: tafels.rondes * PUNTEN.tafelronde + tafels.beheerst * PUNTEN.tafelBeheerst,
   }
-  return { ...t, totaal: t.missies + t.codewoorden + t.zelfTeruggehaald + t.laterNogGeweten + t.strategie }
+  return { ...t, totaal: t.missies + t.codewoorden + t.zelfTeruggehaald + t.laterNogGeweten + t.strategie + t.tafels }
 }
 
 export const RANGEN = [

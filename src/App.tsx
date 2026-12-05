@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Leerling } from './bronnen/leerling'
 import { vraagBlijvendeOpslag } from './opslag/blijvend'
 import { echteDb } from './opslag/database'
+import { Bemanning } from './schermen/Bemanning'
 import { BronScherm } from './schermen/BronScherm'
 import { TopoBronScherm } from './schermen/TopoBronScherm'
 import { Instellingen } from './schermen/Instellingen'
@@ -20,6 +21,7 @@ type Scherm =
   | { soort: 'instellingen' }
   | { soort: 'inzichten' }
   | { soort: 'tafels' }
+  | { soort: 'bemanning' }
 
 export default function App() {
   const [scherm, setScherm] = useState<Scherm>({ soort: 'start' })
@@ -53,6 +55,7 @@ export default function App() {
           onInzichten={() => setScherm({ soort: 'inzichten' })}
           onTestfunctie={() => setScherm({ soort: 'test' })}
           onTafels={() => setScherm({ soort: 'tafels' })}
+          onBemanning={() => setScherm({ soort: 'bemanning' })}
         />
       )}
       {leerling && scherm.soort === 'nieuweBron' && (
@@ -64,6 +67,7 @@ export default function App() {
         <Instellingen onTerug={() => void laad().then(naarStart)} onGewist={() => void laad().then(naarStart)} />
       )}
       {leerling && scherm.soort === 'tafels' && <TafelScherm db={echteDb} onTerug={naarStart} />}
+      {leerling && scherm.soort === 'bemanning' && <Bemanning onTerug={naarStart} />}
       {leerling && scherm.soort === 'inzichten' && <Inzichten onTerug={naarStart} />}
       {scherm.soort === 'test' && <Testfunctie onTerug={naarStart} />}
       <p className="versie">Versie {__APP_VERSIE__}</p>

@@ -7,7 +7,7 @@ import { echteDb } from '../opslag/database'
 import { verwijderBron } from '../opslag/verwijderen'
 import { GROEPSCODE, haalGedeeldeBronnen } from '../opslag/delen'
 import { leesPunten } from '../opslag/punten'
-import { PuntenBalk } from './Punten'
+import { BemanningKaart } from './Bemanning'
 import { Oefenroute } from './Oefenroute'
 import { ToetsReflectie } from './ToetsReflectie'
 
@@ -24,9 +24,10 @@ interface Props {
   onOpenBron: (bronId: string, topo: boolean) => void
   onTestfunctie: () => void
   onTafels: () => void
+  onBemanning: () => void
 }
 
-export function Start({ leerling, onInstellingen, onInzichten, onNieuweBron, onOpenBron, onTestfunctie, onTafels }: Props) {
+export function Start({ leerling, onInstellingen, onInzichten, onNieuweBron, onOpenBron, onTestfunctie, onTafels, onBemanning }: Props) {
   const [bronnen, setBronnen] = useState<Bron[] | null>(null)
   const [paren, setParen] = useState<Woordpaar[]>([])
   const [plekken, setPlekken] = useState<Plek[]>([])
@@ -104,7 +105,7 @@ export function Start({ leerling, onInstellingen, onInzichten, onNieuweBron, onO
           📥 Nieuw van je groep: {nieuwVanGroep.join(', ')}
         </p>
       )}
-      {!bezig && punten !== null && <PuntenBalk punten={punten} />}
+      {!bezig && punten !== null && <BemanningKaart punten={punten} onOpen={onBemanning} />}
       <Oefenroute
         db={echteDb}
         bronnamen={Object.fromEntries(bronnen.map((b) => [b.id, b.naam]))}

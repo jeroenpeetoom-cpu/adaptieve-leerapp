@@ -1999,3 +1999,197 @@ button.regelvak:disabled {
 .kaartstip-plaatsen {
   pointer-events: none;
 }
+
+/* Bemanning (spec bemanning): het poppetje met punten op het startscherm, en het claim- en aankleedscherm. */
+.bemanningkaart {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--rand);
+  border-radius: 14px;
+  background: var(--vlak);
+  color: var(--tekst);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bemanningkaart svg {
+  flex: none;
+  background: radial-gradient(circle at 50% 45%, #2a3a7a 0%, #141b3a 70%);
+  border-radius: 12px;
+}
+.bemanningkaart-tekst {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1;
+  min-width: 0;
+}
+.bemanningkaart .balk {
+  display: block;
+}
+.bemanningkaart .balk-vulling {
+  display: block;
+}
+.claimchip {
+  align-self: flex-start;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: var(--actie);
+  color: var(--op-kleur);
+  font-weight: 700;
+  animation: claimpuls 1.6s ease-in-out infinite;
+}
+.claimchip-verrassing {
+  background: var(--hint);
+}
+@keyframes claimpuls {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+.bemanning-held {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.bemanning-held svg,
+.claimstap svg,
+.kastknop svg,
+.keuzeknop svg,
+.poppetjeknop svg {
+  flex: none;
+  background: radial-gradient(circle at 50% 45%, #2a3a7a 0%, #141b3a 70%);
+  border-radius: 12px;
+}
+.claimmelding {
+  animation: claimpop 0.5s ease-out;
+}
+@keyframes claimpop {
+  0% {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.claimlijst,
+.routelijst {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.claimstap {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.6rem;
+  border: 2px solid var(--actie);
+  border-radius: 12px;
+  background: var(--actie-zacht);
+}
+.claimstap-verrassing {
+  border-color: var(--hint);
+  background: var(--hint-zacht);
+}
+.claimstap p {
+  margin: 0.1rem 0 0.4rem;
+}
+.keuze-uit-twee {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.keuzeknop,
+.kastknop,
+.poppetjeknop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.4rem;
+  min-height: 0;
+  font-size: 0.9rem;
+}
+.poppetjeskeuze,
+.kast {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+.kastknop,
+.poppetjeknop {
+  border: 2px solid var(--rand);
+  border-radius: 12px;
+  background: var(--vlak);
+  color: var(--tekst);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  width: 5.5rem;
+}
+.kastknop.gekozen,
+.poppetjeknop.gekozen {
+  border-color: var(--actie);
+  background: var(--actie-zacht);
+}
+.kast-geen {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 61px;
+  border-radius: 12px;
+  background: var(--zacht);
+  font-size: 1.4rem;
+  color: var(--gedempt);
+}
+.vakken {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.6rem;
+}
+.vakknop {
+  padding: 0.35rem 0.75rem;
+  border: 2px solid var(--rand);
+  border-radius: 999px;
+  background: var(--vlak);
+  color: var(--tekst);
+  font: inherit;
+  cursor: pointer;
+}
+.vakknop.gekozen {
+  border-color: var(--actie);
+  background: var(--actie);
+  color: var(--op-kleur);
+}
+.routelijst li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px dashed var(--rand-sterk);
+  border-radius: 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .claimchip,
+  .claimmelding {
+    animation: none;
+  }
+}

@@ -3,6 +3,8 @@ import {
   berekenVoortgang,
   isKlaar,
   STRATEGIESTAPPEN,
+  SOMMEN_VOOR_VOLLE_RONDE,
+  tafelstand,
   telPunten,
   type GeleerdMet,
   type Instellingen,
@@ -44,7 +46,14 @@ export async function leesPunten(db: Database, instellingen: Instellingen): Prom
   await db.schrijfMeta('hoogsteStrategiestap', hoogste)
   const stappen = STRATEGIEEN.reduce((som, s) => som + (hoogste[s] ?? 0), 0)
 
-  const telling = telPunten(pogingen, missies, stappen, instellingen)
+  // Tafels: volle rondes en beheerste sommen (spec bemanning, beslissing 5).
+  const tafelpogingen = await db.tafelpogingen.toArray()
+  const perRonde = new Map<string, number>()
+  for (const p of tafelpogingen) perRonde.set(p.rondeId, (perRonde.get(p.rondeId) ?? 0) + 1)
+  const rondes = [...perRonde.values()].filter((n) => n >= SOMMEN_VOOR_VOLLE_RONDE).length
+  const beheerst = [...tafelstand(tafelpogingen, instellingen.tijdzone).sommen.values()].filter((s) => s.beheerst).length
+
+  const telling = telPunten(pogingen, missies, stappen, instellingen, { rondes, beheerst })
   const ooit = await db.leesMeta('puntenOoit', 0)
   if (telling.totaal > ooit) await db.schrijfMeta('puntenOoit', telling.totaal)
   return { ...telling, totaal: Math.max(telling.totaal, ooit) }
@@ -58,6 +67,7 @@ export function puntenErbij(voor: Puntentelling, na: Puntentelling): Puntentelli
     zelfTeruggehaald: na.zelfTeruggehaald - voor.zelfTeruggehaald,
     laterNogGeweten: na.laterNogGeweten - voor.laterNogGeweten,
     strategie: na.strategie - voor.strategie,
+    tafels: na.tafels - voor.tafels,
     totaal: Math.max(0, na.totaal - voor.totaal),
   }
 }
