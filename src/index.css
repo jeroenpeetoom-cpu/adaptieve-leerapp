@@ -2002,37 +2002,103 @@ button.regelvak:disabled {
 
 /* Bemanning (spec bemanning): het poppetje met punten op het startscherm, en het claim- en aankleedscherm. */
 .bemanningkaart {
+  margin: 0 0 0.75rem;
+  border: 2px solid var(--rand);
+  border-radius: 14px;
+  background: var(--vlak);
+  overflow: hidden;
+}
+.bemanningkaart-kop,
+.spaardoel {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   width: 100%;
-  margin: 0 0 0.75rem;
   padding: 0.5rem 0.75rem;
-  border: 2px solid var(--rand);
-  border-radius: 14px;
-  background: var(--vlak);
+  border: 0;
+  background: none;
   color: var(--tekst);
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+.spaardoel {
+  border-top: 1px solid var(--rand);
 }
 .bemanningkaart svg {
   flex: none;
   background: radial-gradient(circle at 50% 45%, #2a3a7a 0%, #141b3a 70%);
   border-radius: 12px;
 }
-.bemanningkaart-tekst {
+.bemanningkaart-tekst,
+.spaardoel-tekst {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
   flex: 1;
   min-width: 0;
 }
-.bemanningkaart .balk {
+.spaarbalk {
+  position: relative;
   display: block;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--rand);
 }
-.bemanningkaart .balk-vulling {
+.spaarbalk-vulling {
   display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--succes);
+  transition: width 0.6s ease;
+}
+.spaarbalk-stip {
+  position: absolute;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--vlak);
+  border: 2px solid var(--rand);
+  box-sizing: border-box;
+}
+.spaarbalk-stip.bereikt {
+  border-color: var(--vlak);
+}
+.spaardoel-wissel {
+  color: var(--actie);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.doelkeuze {
+  padding: 0 0.75rem 0.75rem;
+}
+.doelkeuze p {
+  margin: 0.25rem 0 0.5rem;
+}
+.doelopties {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 0.5rem;
+}
+.doeloptie {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.4rem;
+  border: 2px solid var(--rand);
+  border-radius: 12px;
+  background: var(--achtergrond, transparent);
+  color: var(--tekst);
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: center;
+  cursor: pointer;
+}
+.doeloptie.gekozen {
+  border-color: var(--actie);
 }
 .claimchip {
   align-self: flex-start;
@@ -2188,6 +2254,9 @@ button.regelvak:disabled {
   border-radius: 10px;
 }
 @media (prefers-reduced-motion: reduce) {
+  .spaarbalk-vulling {
+    transition: none;
+  }
   .claimchip,
   .claimmelding {
     animation: none;

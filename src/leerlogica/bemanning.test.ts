@@ -4,6 +4,10 @@ import {
   claim,
   claimbaar,
   claimVerrassing,
+  doelOpties,
+  keerOefenenNodig,
+  kiesDoel,
+  spaardoel,
   kiesPoppetje,
   komendeStappen,
   SPULLEN,
@@ -129,5 +133,38 @@ describe('vooruitgang', () => {
     const uit = vooruitgangUit(ronde, [], STANDAARD_INSTELLINGEN, { 'beelden koppelen': 4, geheugenroute: 2 })
     expect(uit.map((v) => v.sleutel)).toEqual(['toetsronde:toets', 'strategie:beelden koppelen'])
     expect(vooruitgangUit([...ronde.slice(0, 4), p(20, 'fout', { toetsvorm: true, sessieId: 'toets' })], [], STANDAARD_INSTELLINGEN, {})).toEqual([])
+  })
+})
+
+describe('spaardoel', () => {
+  it('is zonder keuze de eerstvolgende stap, gerekend vanaf de laatste bereikte stap', () => {
+    const d = spaardoel(160, BEGINSTAND)!
+    expect(d).toMatchObject({ stap: { id: 'stap-2' }, start: 100, nog: 40, zelfGekozen: false })
+    expect(d.voortgang).toBeCloseTo(0.6)
+    expect(d.tussen).toEqual([])
+  })
+  it('laat kiezen uit de komende stappen en het eerstvolgende poppetje, niet verder', () => {
+    const opties = doelOpties(260, BEGINSTAND).map((s) => s.id)
+    expect(opties).toEqual(['stap-3', 'stap-4', 'stap-5', 'stap-6', 'rang-kapitein'])
+    expect(kiesDoel(BEGINSTAND, 260, 'stap-9')).toBe(BEGINSTAND)
+  })
+  it('houdt een gekozen doel vast, met de stappen onderweg, tot het geclaimd is', () => {
+    let stand = kiesDoel(BEGINSTAND, 260, 'rang-kapitein')
+    let d = spaardoel(260, stand)!
+    expect(d).toMatchObject({ stap: { id: 'rang-kapitein' }, start: 250, nog: 490, zelfGekozen: true })
+    expect(d.tussen.length).toBe(5)
+    // Onderweg gaat de balk niet terug naar nul.
+    d = spaardoel(520, stand)!
+    expect(d.start).toBe(250)
+    expect(d.voortgang).toBeCloseTo(0.54)
+    // Gehaald maar nog niet geclaimd: vol.
+    expect(spaardoel(800, stand)).toMatchObject({ nog: 0, voortgang: 1 })
+    stand = claim(stand, 800, 'rang-kapitein')
+    expect(spaardoel(800, stand)).toMatchObject({ stap: { id: 'stap-9' }, zelfGekozen: false })
+  })
+  it('schat hoe vaak hij nog moet oefenen', () => {
+    expect(keerOefenenNodig(40, 300, 6)).toBe(1)
+    expect(keerOefenenNodig(160, 300, 6)).toBe(4)
+    expect(keerOefenenNodig(40, 0, 0)).toBeNull()
   })
 })

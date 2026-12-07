@@ -1,4 +1,5 @@
 import {
+  kalenderdag,
   vooruitgangUit,
   volledigeStand,
   zoekVerrassing,
@@ -30,4 +31,10 @@ export async function werkVerrassingenBij(db: Database, instellingen: Instelling
   const nieuw = zoekVerrassing(stand, vooruitgangUit(pogingen, leeritems, instellingen, stappen), nu)
   if (nieuw !== stand) await schrijfBemanning(db, nieuw)
   return nieuw
+}
+
+/** Op hoeveel verschillende dagen hij geoefend heeft (woorden, topo of tafels), voor "nog ongeveer 2 keer oefenen". */
+export async function telOefendagen(db: Database, tijdzone: string): Promise<number> {
+  const tijden = [...(await db.pogingen.toArray()), ...(await db.tafelpogingen.toArray())].map((p) => p.tijdstip)
+  return new Set(tijden.map((t) => kalenderdag(t, tijdzone))).size
 }

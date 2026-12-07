@@ -152,9 +152,11 @@ export interface Bemanningsstand {
   verrassingen: Verrassing[]
   /** Vooruitgang die al eens bekeken is voor een verrassing. */
   gezien: string[]
+  /** Het zelf gekozen spaardoel: een routestap, en vanaf welke punten de balk loopt. */
+  doel: { stapId: string; start: number } | null
 }
 
-export const BEGINSTAND: Bemanningsstand = { bezit: [], poppetjes: ['nova'], gekozen: 'nova', aan: {}, geclaimd: [], verrassingen: [], gezien: [] }
+export const BEGINSTAND: Bemanningsstand = { bezit: [], poppetjes: ['nova'], gekozen: 'nova', aan: {}, geclaimd: [], verrassingen: [], gezien: [], doel: null }
 
 /** Routestappen die bereikt zijn maar nog niet geclaimd, met spullen die hij bij een keuze al heeft eruit gefilterd. */
 export function claimbaar(punten: number, stand: Bemanningsstand): Routestap[] {
@@ -279,3 +281,67 @@ export function vooruitgangUit(
 
 /** Strategiestap "zelf gekozen" (de vierde van vijf). */
 const ZELF_GEKOZEN_STAP = 4
+
+/** Zoveel stappen vooruit kan hij een doel kiezen, plus altijd het eerstvolgende poppetje (spec bemanning, beslissing 7). */
+export const DOEL_STAPPEN_VOORUIT = 4
+
+export interface Spaardoel {
+  stap: Routestap
+  /** Punten waar de balk begint. */
+  start: number
+  /** Nog nodig; 0 als het doel gehaald is. */
+  nog: number
+  /** 0 tot 1. */
+  voortgang: number
+  /** Plaats (0 tot 1) van routestappen onderweg, die hij gewoon tussendoor claimt. */
+  tussen: number[]
+  zelfGekozen: boolean
+}
+
+/** De laatste routestap die al bereikt is (of 0): daar begint een nieuw doel, zodat het stuk sinds die stap al telt. */
+function laatsteMijlpaal(punten: number): number {
+  return Math.max(0, ...sterrenroute().filter((s) => s.vanaf <= punten).map((s) => s.vanaf))
+}
+
+/** Doelen om uit te kiezen: de komende stappen en het eerstvolgende nieuwe poppetje. */
+export function doelOpties(punten: number, stand: Bemanningsstand): Routestap[] {
+  const komend = sterrenroute().filter((s) => s.vanaf > punten && !alles(s, stand))
+  const opties = komend.slice(0, DOEL_STAPPEN_VOORUIT)
+  const poppetje = komend.find((s) => s.beloning.soort === 'poppetje')
+  if (poppetje && !opties.includes(poppetje)) opties.push(poppetje)
+  return opties
+}
+
+/** Een doel kiezen; alleen uit de opties. */
+export function kiesDoel(stand: Bemanningsstand, punten: number, stapId: string): Bemanningsstand {
+  if (!doelOpties(punten, stand).some((s) => s.id === stapId)) return stand
+  return { ...stand, doel: { stapId, start: laatsteMijlpaal(punten) } }
+}
+
+/**
+ * Waar hij nu voor spaart: het zelf gekozen doel tot hij het geclaimd heeft, anders de eerstvolgende stap.
+ * Geen doel meer als de hele route gehaald is.
+ */
+export function spaardoel(punten: number, stand: Bemanningsstand): Spaardoel | null {
+  const route = sterrenroute()
+  const gekozen = stand.doel && route.find((s) => s.id === stand.doel!.stapId)
+  const zelfGekozen = !!gekozen && !stand.geclaimd.includes(gekozen.id) && !alles(gekozen, stand)
+  const stap = zelfGekozen ? gekozen : route.find((s) => s.vanaf > punten && !alles(s, stand))
+  if (!stap) return null
+  const start = Math.min(zelfGekozen ? stand.doel!.start : laatsteMijlpaal(punten), stap.vanaf - 1)
+  const lengte = stap.vanaf - start
+  return {
+    stap,
+    start,
+    nog: Math.max(0, stap.vanaf - punten),
+    voortgang: Math.min(1, Math.max(0, (punten - start) / lengte)),
+    tussen: [...new Set(route.filter((s) => s.vanaf > start && s.vanaf < stap.vanaf).map((s) => s.vanaf))].map((v) => (v - start) / lengte),
+    zelfGekozen,
+  }
+}
+
+/** Hoe vaak hij ongeveer nog moet oefenen, uit wat hij gemiddeld per oefendag verdient. Null zonder gegevens. */
+export function keerOefenenNodig(nog: number, punten: number, oefendagen: number): number | null {
+  if (nog <= 0 || oefendagen <= 0 || punten <= 0) return null
+  return Math.max(1, Math.ceil(nog / (punten / oefendagen)))
+}
