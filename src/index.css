@@ -2206,9 +2206,10 @@ button.regelvak:disabled {
   background: var(--vlak);
   color: var(--tekst);
   font: inherit;
-  font-size: 0.9rem;
+  font-size: 0.8rem;
   cursor: pointer;
   width: 5.5rem;
+  hyphens: manual;
 }
 .kastknop.gekozen,
 .poppetjeknop.gekozen {

@@ -67,6 +67,11 @@ export const RANGEN = [
   { naam: 'Kapitein', vanaf: 750 },
   { naam: 'Commandant', vanaf: 1500 },
   { naam: 'Admiraal', vanaf: 3000 },
+  // Na Admiraal gaat de route verder (spec bemanning, beslissing 8).
+  { naam: 'Sterrenvaarder', vanaf: 5000 },
+  { naam: 'Melkwegheld', vanaf: 7500 },
+  { naam: 'Kosmosmeester', vanaf: 10000 },
+  { naam: 'Heelalheld', vanaf: 12500 },
 ] as const
 
 export interface Rang {

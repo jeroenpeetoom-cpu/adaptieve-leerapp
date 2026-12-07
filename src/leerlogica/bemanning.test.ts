@@ -31,20 +31,30 @@ describe('de sterrenroute', () => {
       for (const id of ids) expect(zeldzaam).not.toContain(id)
     }
   })
+  it('gaat na Admiraal verder, met grotere stappen en elk spul één keer', () => {
+    const tweede = sterrenroute().filter((s) => s.id.startsWith('stap2-'))
+    expect(tweede[0].vanaf).toBe(3200)
+    expect(tweede.at(-1)!.vanaf).toBeGreaterThan(12500)
+    const ids = sterrenroute().flatMap((s) => (s.beloning.soort === 'keuze' ? s.beloning.ids : s.beloning.soort === 'spul' ? [s.beloning.id] : []))
+    // Elk spul op de route komt één keer voor, behalve de keuzes die later terugkomen.
+    expect(new Set(ids).size).toBe(SPULLEN.filter((s) => !s.zeldzaam).length)
+    // Wie nu net voorbij het oude eind zit, heeft weer iets om voor te sparen.
+    expect(komendeStappen(4975, 1)[0]).toMatchObject({ vanaf: 5000 })
+  })
   it('geeft bij elke nieuwe rang een poppetje', () => {
     const poppetjes = sterrenroute().filter((s) => s.beloning.soort === 'poppetje')
-    expect(poppetjes.map((s) => s.vanaf)).toEqual([250, 750, 1500, 3000])
+    expect(poppetjes.map((s) => s.vanaf)).toEqual([250, 750, 1500, 3000, 5000, 7500, 10000, 12500])
   })
   it('laat bij een keuze niets voorgoed liggen: het andere spul komt later terug', () => {
     let stand = BEGINSTAND
-    const punten = 5000
+    const punten = 20000
     for (const stap of claimbaar(punten, stand)) {
       const b = stap.beloning
       stand = claim(stand, punten, stap.id, b.soort === 'keuze' ? b.ids.find((id) => !stand.bezit.includes(id)) : undefined)
     }
     const opRoute = SPULLEN.filter((s) => !s.zeldzaam).map((s) => s.id)
     expect([...stand.bezit].sort()).toEqual([...opRoute].sort())
-    expect(stand.poppetjes).toHaveLength(5)
+    expect(stand.poppetjes).toHaveLength(9)
     expect(claimbaar(punten, stand)).toEqual([])
   })
 })

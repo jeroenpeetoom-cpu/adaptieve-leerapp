@@ -14,7 +14,7 @@ export const SLOTEN: { slot: Slot; naam: string }[] = [
   { slot: 'badge', naam: 'Badge' },
 ]
 
-export type PoppetjeSoort = 'astronaut' | 'robot' | 'alien' | 'kat' | 'draak'
+export type PoppetjeSoort = 'astronaut' | 'robot' | 'alien' | 'kat' | 'draak' | 'pinguin' | 'beer' | 'vos' | 'uil'
 export interface Poppetje {
   id: string
   naam: string
@@ -34,6 +34,10 @@ export const POPPETJES: Poppetje[] = [
   { id: 'zoef', naam: 'Zoef', soort: 'alien' },
   { id: 'pluk', naam: 'Pluk', soort: 'kat' },
   { id: 'vonk', naam: 'Vonk', soort: 'draak' },
+  { id: 'pip', naam: 'Pip', soort: 'pinguin' },
+  { id: 'brom', naam: 'Brom', soort: 'beer' },
+  { id: 'flits', naam: 'Flits', soort: 'vos' },
+  { id: 'oehoe', naam: 'Oehoe', soort: 'uil' },
 ]
 
 export const SPULLEN: Spul[] = [
@@ -46,7 +50,7 @@ export const SPULLEN: Spul[] = [
   { id: 'pak-goud', naam: 'Gouden pak', slot: 'pak' },
   // Hoofd
   { id: 'hoofd-pet', naam: 'Pet', slot: 'hoofd' },
-  { id: 'hoofd-koptelefoon', naam: 'Koptelefoon', slot: 'hoofd' },
+  { id: 'hoofd-koptelefoon', naam: 'Kop\u00ADtelefoon', slot: 'hoofd' },
   { id: 'hoofd-bril', naam: 'Zonnebril', slot: 'hoofd' },
   { id: 'hoofd-muts', naam: 'Muts', slot: 'hoofd' },
   { id: 'hoofd-kroon', naam: 'Kroon', slot: 'hoofd' },
@@ -57,21 +61,63 @@ export const SPULLEN: Spul[] = [
   { id: 'rug-vleugels', naam: 'Vleugels', slot: 'rug' },
   // Maatjes
   { id: 'maatje-ufo', naam: 'Mini-ufo', slot: 'maatje' },
-  { id: 'maatje-robothond', naam: 'Robothondje', slot: 'maatje' },
+  { id: 'maatje-robothond', naam: 'Robot\u00ADhondje', slot: 'maatje' },
   { id: 'maatje-maan', naam: 'Maantje', slot: 'maatje' },
   { id: 'maatje-raket', naam: 'Mini-raket', slot: 'maatje' },
   // Badges
-  { id: 'badge-ster', naam: 'Sterbadge', slot: 'badge' },
-  { id: 'badge-bliksem', naam: 'Bliksembadge', slot: 'badge' },
-  { id: 'badge-planeet', naam: 'Planeetbadge', slot: 'badge' },
+  { id: 'badge-ster', naam: 'Ster\u00ADbadge', slot: 'badge' },
+  { id: 'badge-bliksem', naam: 'Bliksem\u00ADbadge', slot: 'badge' },
+  { id: 'badge-planeet', naam: 'Planeet\u00ADbadge', slot: 'badge' },
   { id: 'badge-hart', naam: 'Hartbadge', slot: 'badge' },
+  // Tweede deel van de route, na Admiraal (spec bemanning, beslissing 8): nieuwe spullen en kleurvarianten.
+  { id: 'pak-blauw', naam: 'Blauw pak', slot: 'pak' },
+  { id: 'pak-roze', naam: 'Roze pak', slot: 'pak' },
+  { id: 'pak-zilver', naam: 'Zilveren pak', slot: 'pak' },
+  { id: 'pak-turkoois', naam: 'Turkoois pak', slot: 'pak' },
+  { id: 'pak-lava', naam: 'Lavapak', slot: 'pak' },
+  { id: 'pak-ijs', naam: 'IJspak', slot: 'pak' },
+  { id: 'hoofd-piratenhoed', naam: 'Piraten\u00ADhoed', slot: 'hoofd' },
+  { id: 'hoofd-tovenaarshoed', naam: 'Tovenaars\u00ADhoed', slot: 'hoofd' },
+  { id: 'hoofd-cowboyhoed', naam: 'Cowboy\u00ADhoed', slot: 'hoofd' },
+  { id: 'hoofd-vikinghelm', naam: 'Viking\u00ADhelm', slot: 'hoofd' },
+  { id: 'hoofd-antennes', naam: 'Antennes', slot: 'hoofd' },
+  { id: 'hoofd-pet-rood', naam: 'Rode pet', slot: 'hoofd' },
+  { id: 'hoofd-muts-rood', naam: 'Rode muts', slot: 'hoofd' },
+  { id: 'hoofd-koptelefoon-groen', naam: 'Groene kop\u00ADtelefoon', slot: 'hoofd' },
+  { id: 'rug-skateboard', naam: 'Skate\u00ADboard', slot: 'rug' },
+  { id: 'rug-gitaar', naam: 'Gitaar', slot: 'rug' },
+  { id: 'rug-zonnepanelen', naam: 'Zonne\u00ADpanelen', slot: 'rug' },
+  { id: 'rug-drakenvleugels', naam: 'Draken\u00ADvleugels', slot: 'rug' },
+  { id: 'rug-ballonnen', naam: 'Ballonnen', slot: 'rug' },
+  { id: 'rug-rugzak-blauw', naam: 'Blauwe rugzak', slot: 'rug' },
+  { id: 'rug-cape-blauw', naam: 'Blauwe cape', slot: 'rug' },
+  { id: 'rug-cape-goud', naam: 'Gouden cape', slot: 'rug' },
+  { id: 'rug-jetpack-goud', naam: 'Gouden jetpack', slot: 'rug' },
+  { id: 'rug-vleugels-goud', naam: 'Gouden vleugels', slot: 'rug' },
+  { id: 'maatje-satelliet', naam: 'Satelliet', slot: 'maatje' },
+  { id: 'maatje-planeet', naam: 'Mini-planeet', slot: 'maatje' },
+  { id: 'maatje-drone', naam: 'Drone', slot: 'maatje' },
+  { id: 'maatje-vis', naam: 'Ruimtevis', slot: 'maatje' },
+  { id: 'maatje-sterretje', naam: 'Sterretje', slot: 'maatje' },
+  { id: 'maatje-ufo-goud', naam: 'Gouden ufo', slot: 'maatje' },
+  { id: 'maatje-robothond-goud', naam: 'Gouden robot\u00ADhondje', slot: 'maatje' },
+  { id: 'badge-raket', naam: 'Raket\u00ADbadge', slot: 'badge' },
+  { id: 'badge-maan', naam: 'Maan\u00ADbadge', slot: 'badge' },
+  { id: 'badge-zon', naam: 'Zonbadge', slot: 'badge' },
+  { id: 'badge-medaille', naam: 'Medaille', slot: 'badge' },
+  { id: 'badge-boek', naam: 'Boek\u00ADbadge', slot: 'badge' },
+  { id: 'badge-ster-zilver', naam: 'Zilveren ster', slot: 'badge' },
+  { id: 'badge-hart-paars', naam: 'Paars hart', slot: 'badge' },
   // Zeldzaam: alleen als verrassing
-  { id: 'pak-sterrenstof', naam: 'Sterrenstofpak', slot: 'pak', zeldzaam: true },
-  { id: 'hoofd-sterrenkroon', naam: 'Sterrenkroon', slot: 'hoofd', zeldzaam: true },
+  { id: 'pak-sterrenstof', naam: 'Sterrenstof\u00ADpak', slot: 'pak', zeldzaam: true },
+  { id: 'hoofd-sterrenkroon', naam: 'Sterren\u00ADkroon', slot: 'hoofd', zeldzaam: true },
   { id: 'maatje-komeet', naam: 'Komeetje', slot: 'maatje', zeldzaam: true },
-  { id: 'badge-diamant', naam: 'Diamantbadge', slot: 'badge', zeldzaam: true },
-  { id: 'rug-regenboog', naam: 'Regenboogcape', slot: 'rug', zeldzaam: true },
-  { id: 'pak-regenboog', naam: 'Regenboogpak', slot: 'pak', zeldzaam: true },
+  { id: 'badge-diamant', naam: 'Diamant\u00ADbadge', slot: 'badge', zeldzaam: true },
+  { id: 'rug-regenboog', naam: 'Regenboog\u00ADcape', slot: 'rug', zeldzaam: true },
+  { id: 'pak-regenboog', naam: 'Regenboog\u00ADpak', slot: 'pak', zeldzaam: true },
+  { id: 'pak-melkweg', naam: 'Melkweg\u00ADpak', slot: 'pak', zeldzaam: true },
+  { id: 'maatje-zon', naam: 'Mini-zon', slot: 'maatje', zeldzaam: true },
+  { id: 'rug-komeetstaart', naam: 'Komeet\u00ADstaart', slot: 'rug', zeldzaam: true },
 ]
 
 export const spulMetId = (id: string) => SPULLEN.find((s) => s.id === id)
@@ -83,9 +129,6 @@ export interface Routestap {
   vanaf: number
   beloning: Beloning
 }
-
-/** Elke 100 punten een stap. */
-export const STAP_PUNTEN = 100
 
 // De volgorde van de route: afwisselend, met elke vierde stap een keuze uit twee.
 const ROUTEVOLGORDE: (string | [string, string])[] = [
@@ -110,21 +153,66 @@ const ROUTEVOLGORDE: (string | [string, string])[] = [
   'pak-goud',
 ]
 
+// Tweede deel, vanaf Admiraal (spec bemanning, beslissing 8).
+const ROUTEVOLGORDE_2: (string | [string, string])[] = [
+  'pak-blauw',
+  'hoofd-piratenhoed',
+  'maatje-satelliet',
+  ['rug-skateboard', 'badge-raket'],
+  'hoofd-pet-rood',
+  'rug-rugzak-blauw',
+  'badge-maan',
+  ['pak-roze', 'maatje-planeet'],
+  'hoofd-tovenaarshoed',
+  'rug-cape-blauw',
+  'maatje-ufo-goud',
+  ['rug-gitaar', 'badge-zon'],
+  'pak-zilver',
+  'hoofd-muts-rood',
+  'badge-ster-zilver',
+  ['maatje-drone', 'hoofd-cowboyhoed'],
+  'rug-zonnepanelen',
+  'pak-turkoois',
+  'maatje-robothond-goud',
+  ['badge-medaille', 'rug-jetpack-goud'],
+  'hoofd-koptelefoon-groen',
+  'maatje-vis',
+  'badge-hart-paars',
+  ['pak-lava', 'rug-drakenvleugels'],
+  'hoofd-vikinghelm',
+  'rug-ballonnen',
+  'badge-boek',
+  ['maatje-sterretje', 'pak-ijs'],
+  'hoofd-antennes',
+  'rug-cape-goud',
+  'rug-vleugels-goud',
+]
+
+/** Elke 100 punten een stap. */
+export const STAP_PUNTEN = 100
+
+/** Het tweede deel begint bij Admiraal; de stappen worden per tien groter, van 200 tot 350 punten. */
+export const TWEEDE_DEEL_VANAF = 3000
+const stapgrootte2 = (i: number) => 200 + 50 * Math.min(3, Math.floor(i / 10))
+
+/** Stappen van één deel van de route; wat bij een keuze bleef liggen komt aan het eind van dat deel terug. */
+function deel(volgorde: (string | [string, string])[], prefix: string, vanaf: (i: number) => number): Routestap[] {
+  const beloningen: [string, Beloning][] = volgorde.map((b, i) => [`${prefix}-${i + 1}`, typeof b === 'string' ? { soort: 'spul', id: b } : { soort: 'keuze', ids: b }])
+  volgorde
+    .filter((b): b is [string, string] => typeof b !== 'string')
+    .forEach((paar, i) => beloningen.push([`${prefix}-rest-${i + 1}`, { soort: 'keuze', ids: paar }]))
+  return beloningen.map(([id, beloning], i) => ({ id, vanaf: vanaf(i), beloning }))
+}
+
 /**
  * De vaste sterrenroute. Een keuze uit twee: het andere spul komt later nog als losse stap, zodat er niets
  * voorgoed te missen valt. Bij elke rang (Piloot, Kapitein, …) komt een nieuw poppetje.
  */
 export function sterrenroute(): Routestap[] {
-  const stappen: Routestap[] = ROUTEVOLGORDE.map((b, i) => ({
-    id: `stap-${i + 1}`,
-    vanaf: (i + 1) * STAP_PUNTEN,
-    beloning: typeof b === 'string' ? { soort: 'spul', id: b } : { soort: 'keuze', ids: b },
-  }))
-  // Wat bij een keuze bleef liggen, komt na de route terug: één losse stap per keuze.
-  const keuzes = ROUTEVOLGORDE.filter((b): b is [string, string] => typeof b !== 'string')
-  keuzes.forEach((paar, i) =>
-    stappen.push({ id: `stap-rest-${i + 1}`, vanaf: (ROUTEVOLGORDE.length + i + 1) * STAP_PUNTEN, beloning: { soort: 'keuze', ids: paar } }),
-  )
+  const grenzen2: number[] = []
+  let som = TWEEDE_DEEL_VANAF
+  for (let i = 0; i < 100; i++) grenzen2.push((som += stapgrootte2(i)))
+  const stappen = [...deel(ROUTEVOLGORDE, 'stap', (i) => (i + 1) * STAP_PUNTEN), ...deel(ROUTEVOLGORDE_2, 'stap2', (i) => grenzen2[i])]
   RANGEN.slice(1).forEach((rang, i) =>
     stappen.push({ id: `rang-${rang.naam.toLowerCase()}`, vanaf: rang.vanaf, beloning: { soort: 'poppetje', id: POPPETJES[i + 1].id } }),
   )

@@ -36,6 +36,7 @@ describe('punten', () => {
   it('geeft een rang met de voortgang naar de volgende', () => {
     expect(rangVan(0)).toMatchObject({ naam: 'Verkenner', volgende: { naam: 'Piloot', vanaf: 250 }, voortgang: 0 })
     expect(rangVan(500)).toMatchObject({ naam: 'Piloot', voortgang: 0.5 })
-    expect(rangVan(5000)).toMatchObject({ naam: 'Admiraal', volgende: null, voortgang: 1 })
+    expect(rangVan(4000)).toMatchObject({ naam: 'Admiraal', volgende: { naam: 'Sterrenvaarder' }, voortgang: 0.5 })
+    expect(rangVan(20000)).toMatchObject({ naam: 'Heelalheld', volgende: null, voortgang: 1 })
   })
 })
