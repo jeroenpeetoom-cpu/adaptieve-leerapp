@@ -27,6 +27,7 @@ export function PuntenErbij({ erbij, totaal }: { erbij: Puntentelling; totaal: n
     erbij.laterNogGeweten > 0 && `${erbij.laterNogGeweten / PUNTEN.laterNogGeweten}× later nog geweten +${erbij.laterNogGeweten}`,
     erbij.strategie > 0 && `strategiestap +${erbij.strategie}`,
     erbij.tafels > 0 && `tafels +${erbij.tafels}`,
+    erbij.dagcadeau > 0 && `dagcadeau +${erbij.dagcadeau}`,
   ].filter(Boolean)
   const voor = rangVan(totaal - erbij.totaal)
   const na = rangVan(totaal)

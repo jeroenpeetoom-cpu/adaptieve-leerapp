@@ -13,6 +13,7 @@ import {
   type Strategie,
 } from '../leerlogica'
 import type { Database } from './database'
+import { leesGeopendeCadeaus } from './dagcadeau'
 import { leesStrategieKeuzes } from './strategie'
 
 const STRATEGIEEN: Strategie[] = ['beelden koppelen', 'geheugenroute']
@@ -53,7 +54,8 @@ export async function leesPunten(db: Database, instellingen: Instellingen): Prom
   const rondes = [...perRonde.values()].filter((n) => n >= SOMMEN_VOOR_VOLLE_RONDE).length
   const beheerst = [...tafelstand(tafelpogingen, instellingen.tijdzone).sommen.values()].filter((s) => s.beheerst).length
 
-  const telling = telPunten(pogingen, missies, stappen, instellingen, { rondes, beheerst })
+  const cadeaus = Object.values(await leesGeopendeCadeaus(db)).reduce((a, b) => a + b, 0)
+  const telling = telPunten(pogingen, missies, stappen, instellingen, { rondes, beheerst }, cadeaus)
   const ooit = await db.leesMeta('puntenOoit', 0)
   if (telling.totaal > ooit) await db.schrijfMeta('puntenOoit', telling.totaal)
   return { ...telling, totaal: Math.max(telling.totaal, ooit) }
@@ -68,6 +70,7 @@ export function puntenErbij(voor: Puntentelling, na: Puntentelling): Puntentelli
     laterNogGeweten: na.laterNogGeweten - voor.laterNogGeweten,
     strategie: na.strategie - voor.strategie,
     tafels: na.tafels - voor.tafels,
+    dagcadeau: na.dagcadeau - voor.dagcadeau,
     totaal: Math.max(0, na.totaal - voor.totaal),
   }
 }

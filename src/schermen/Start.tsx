@@ -8,6 +8,7 @@ import { verwijderBron } from '../opslag/verwijderen'
 import { GROEPSCODE, haalGedeeldeBronnen } from '../opslag/delen'
 import { leesPunten } from '../opslag/punten'
 import { BemanningKaart } from './Bemanning'
+import { DagcadeauKaart } from './Dagcadeau'
 import { Oefenroute } from './Oefenroute'
 import { ToetsReflectie } from './ToetsReflectie'
 
@@ -104,6 +105,11 @@ export function Start({ leerling, onInstellingen, onInzichten, onNieuweBron, onO
         <p className="feedback feedback-goed" role="status">
           📥 Nieuw van je groep: {nieuwVanGroep.join(', ')}
         </p>
+      )}
+      {!bezig && (
+        <DagcadeauKaart
+          onGeopend={() => void leesPunten(echteDb, STANDAARD_INSTELLINGEN).then((t) => setPunten(t.totaal))}
+        />
       )}
       {!bezig && punten !== null && <BemanningKaart punten={punten} onOpen={onBemanning} />}
       <Oefenroute
