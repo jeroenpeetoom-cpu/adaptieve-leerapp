@@ -5,6 +5,9 @@ import { telDagenOp } from './tijd'
 /** Extra punten per dag van de reeks: dag 1 tot en met 7, daarna blijft het 50. */
 export const DAGCADEAU_PUNTEN = [10, 15, 20, 25, 30, 40, 50] as const
 
+/** Elke zoveelste dag van de reeks zit er ook een reeksspul in (spec dagcadeau, beslissing 5). */
+export const REEKSSPUL_ELKE = 7
+
 /** Er mag één dag tussen twee dagen zitten zonder dat de reeks breekt. */
 export const REEKS_RUSTDAGEN = 1
 
@@ -41,12 +44,18 @@ export interface Dagcadeau {
   open: boolean
   /** Hoeveel punten het cadeau morgen waard is als hij de app weer opent. */
   morgen: number
+  /** Over hoeveel dagen er een reeksspul in zit: 0 is vandaag. */
+  spulOver: number
 }
 
 /** Het cadeau van vandaag. `geopend` bewaart per kalenderdag de punten van een geopend cadeau. */
 export function dagcadeau(geopend: Record<string, number>, vandaag: string): Dagcadeau {
   const dag = oefenreeks([...Object.keys(geopend), vandaag], vandaag)
-  return { dag, punten: geopend[vandaag] ?? cadeauPunten(dag), open: geopend[vandaag] !== undefined, morgen: cadeauPunten(dag + 1) }
+  const open = geopend[vandaag] !== undefined
+  const rest = dag % REEKSSPUL_ELKE
+  // Na het openen op een spuldag telt de volgende spuldag.
+  const spulOver = rest === 0 ? (open ? REEKSSPUL_ELKE : 0) : REEKSSPUL_ELKE - rest
+  return { dag, punten: geopend[vandaag] ?? cadeauPunten(dag), open, morgen: cadeauPunten(dag + 1), spulOver }
 }
 
 /** Het cadeau van vandaag openen; één keer per dag. */

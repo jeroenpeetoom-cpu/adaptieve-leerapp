@@ -19,6 +19,22 @@ const PAKKLEUR: Record<string, { pak: string; rand: string }> = {
   'pak-lava': { pak: 'url(#lava)', rand: '#8A1F0A' },
   'pak-ijs': { pak: '#BFE8FF', rand: '#5AA7D0' },
   'pak-melkweg': { pak: 'url(#melkweg)', rand: '#2A1660' },
+  'pak-vuur': { pak: '#E5484D', rand: '#8A1F0A' },
+  'pak-vuur-blauw': { pak: '#2F5BEA', rand: '#162E7A' },
+}
+
+/** Vlammenkleuren voor de reeksspullen: oranje, of blauw voor de varianten. */
+const vlamkleur = (id: string) => (id.endsWith('-blauw') ? { buiten: '#2FD3FF', binnen: '#E0F7FF', rand: '#1C6FA0' } : { buiten: '#F59E0B', binnen: '#FFE45C', rand: '#B4520A' })
+
+function Vlam({ x, y, h, id }: { x: number; y: number; h: number; id: string }) {
+  const k = vlamkleur(id)
+  const b = h * 0.55
+  return (
+    <g>
+      <path d={`M${x} ${y - h} Q${x + b} ${y - h * 0.4} ${x + b * 0.7} ${y} Q${x} ${y + h * 0.15} ${x - b * 0.7} ${y} Q${x - b} ${y - h * 0.4} ${x} ${y - h} Z`} fill={k.buiten} stroke={k.rand} strokeWidth="1" strokeLinejoin="round" />
+      <path d={`M${x} ${y - h * 0.55} Q${x + b * 0.45} ${y - h * 0.2} ${x + b * 0.3} ${y - h * 0.02} Q${x} ${y + h * 0.05} ${x - b * 0.3} ${y - h * 0.02} Q${x - b * 0.45} ${y - h * 0.2} ${x} ${y - h * 0.55} Z`} fill={k.binnen} />
+    </g>
+  )
 }
 
 const HUID: Record<PoppetjeSoort, { kleur: string; rand: string }> = {
@@ -184,6 +200,17 @@ function HoofdSpul({ id, soort }: { id: string; soort: PoppetjeSoort }) {
         </g>
       )
     }
+    case 'hoofd-vlammenpet':
+    case 'hoofd-vlammenpet-blauw': {
+      const [k, r] = id === 'hoofd-vlammenpet' ? ['#E5484D', '#F4C430'] : ['#2F5BEA', '#9EE6FF']
+      return (
+        <g>
+          <path d={`M38 ${top + 10} Q60 ${top - 12} 82 ${top + 10} Z`} fill={k} stroke={r} strokeWidth="2" />
+          <path d={`M76 ${top + 9} L96 ${top + 13} Q90 ${top + 6} 80 ${top + 5} Z`} fill={k} stroke={r} strokeWidth="2" strokeLinejoin="round" />
+          <Vlam x={60} y={top + 7} h={13} id={id} />
+        </g>
+      )
+    }
     case 'hoofd-piratenhoed':
       return (
         <g>
@@ -319,6 +346,16 @@ function RugSpul({ id }: { id: string }) {
         </g>
       )
     }
+    case 'rug-vlammencape':
+    case 'rug-vlammencape-blauw': {
+      const k = vlamkleur(id)
+      return (
+        <g>
+          <path d="M40 70 L80 70 L94 122 L86 134 L78 124 L70 136 L60 126 L50 136 L42 124 L34 134 L26 122 Z" fill={k.buiten} stroke={k.rand} strokeWidth="2" strokeLinejoin="round" />
+          <path d="M44 74 L76 74 L86 118 L34 118 Z" fill={id.endsWith('-blauw') ? '#2F5BEA' : '#E5484D'} />
+        </g>
+      )
+    }
     case 'rug-drakenvleugels':
       return (
         <g fill="#3DB26B" stroke="#23804A" strokeWidth="2" strokeLinejoin="round">
@@ -389,6 +426,9 @@ function Badge({ id }: { id: string }) {
     case 'badge-hart':
     case 'badge-hart-paars':
       return <path d={`M${x} ${y + 6} C${x - 9} ${y} ${x - 6} ${y - 7} ${x} ${y - 3} C${x + 6} ${y - 7} ${x + 9} ${y} ${x} ${y + 6} Z`} fill={id === 'badge-hart' ? '#E5484D' : '#8B5CF6'} />
+    case 'badge-vlam':
+    case 'badge-vlam-blauw':
+      return <Vlam x={x} y={y + 7} h={15} id={id} />
     case 'badge-raket':
       return (
         <g>
@@ -465,6 +505,20 @@ function Maatje({ id }: { id: string }) {
           <path d="M-3 9 Q0 17 3 9 Z" fill="#F59E0B" />
         </g>
       )
+    case 'maatje-vuurvogel':
+    case 'maatje-vuurvogel-blauw': {
+      const k = vlamkleur(id)
+      return (
+        <g transform="translate(100 116) scale(1.45)">
+          <path d="M-4 4 Q-10 14 -16 16 Q-8 16 -2 8 Z M0 5 Q-2 16 -8 20 Q2 16 3 7 Z" fill={k.buiten} stroke={k.rand} strokeWidth="1" />
+          <path d="M-2 -2 Q-14 -14 -18 -6 Q-10 -4 -4 2 Z M2 -2 Q14 -14 18 -6 Q10 -4 4 2 Z" fill={k.buiten} stroke={k.rand} strokeWidth="1" strokeLinejoin="round" />
+          <ellipse cx="0" cy="0" rx="5" ry="7" fill={k.binnen} stroke={k.rand} strokeWidth="1.2" />
+          <circle cx="0" cy="-8" r="4" fill={k.buiten} stroke={k.rand} strokeWidth="1.2" />
+          <path d="M3 -8 L7 -7 L3 -6 Z" fill="#F4C430" />
+          <circle cx="1" cy="-9" r="0.9" fill="#1B2233" />
+        </g>
+      )
+    }
     case 'maatje-satelliet':
       return (
         <g transform="translate(102 120) rotate(-20)">
@@ -586,6 +640,13 @@ export function PoppetjeTekening({ poppetjeId, aan = {}, grootte = 96, label }: 
           <circle cx="56" cy="104" r="1" />
           <circle cx="78" cy="100" r="1.4" />
           <circle cx="44" cy="76" r="1" />
+        </g>
+      )}
+      {(aan.pak === 'pak-vuur' || aan.pak === 'pak-vuur-blauw') && (
+        <g>
+          <Vlam x={46} y={110} h={14} id={aan.pak} />
+          <Vlam x={60} y={110} h={18} id={aan.pak} />
+          <Vlam x={74} y={110} h={14} id={aan.pak} />
         </g>
       )}
       {aan.badge && <Badge id={aan.badge} />}

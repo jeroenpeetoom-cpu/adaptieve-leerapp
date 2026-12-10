@@ -26,6 +26,8 @@ export interface Spul {
   slot: Slot
   /** Alleen als verrassing te krijgen, nooit op de route. */
   zeldzaam?: boolean
+  /** Alleen uit het dagcadeau, elke 7e dag van de reeks (spec dagcadeau, beslissing 5). */
+  reeks?: boolean
 }
 
 export const POPPETJES: Poppetje[] = [
@@ -108,6 +110,17 @@ export const SPULLEN: Spul[] = [
   { id: 'badge-boek', naam: 'Boek\u00ADbadge', slot: 'badge' },
   { id: 'badge-ster-zilver', naam: 'Zilveren ster', slot: 'badge' },
   { id: 'badge-hart-paars', naam: 'Paars hart', slot: 'badge' },
+  // Reeksspullen: alleen uit het dagcadeau, in deze volgorde; daarna blauwe varianten.
+  { id: 'hoofd-vlammenpet', naam: 'Vlammen\u00ADpet', slot: 'hoofd', reeks: true },
+  { id: 'pak-vuur', naam: 'Vuurpak', slot: 'pak', reeks: true },
+  { id: 'maatje-vuurvogel', naam: 'Vuur\u00ADvogel', slot: 'maatje', reeks: true },
+  { id: 'rug-vlammencape', naam: 'Vlammen\u00ADcape', slot: 'rug', reeks: true },
+  { id: 'badge-vlam', naam: 'Vlam\u00ADbadge', slot: 'badge', reeks: true },
+  { id: 'hoofd-vlammenpet-blauw', naam: 'Blauwe vlammen\u00ADpet', slot: 'hoofd', reeks: true },
+  { id: 'pak-vuur-blauw', naam: 'Blauw vuurpak', slot: 'pak', reeks: true },
+  { id: 'maatje-vuurvogel-blauw', naam: 'Blauwe vuur\u00ADvogel', slot: 'maatje', reeks: true },
+  { id: 'rug-vlammencape-blauw', naam: 'Blauwe vlammen\u00ADcape', slot: 'rug', reeks: true },
+  { id: 'badge-vlam-blauw', naam: 'Blauwe vlam\u00ADbadge', slot: 'badge', reeks: true },
   // Zeldzaam: alleen als verrassing
   { id: 'pak-sterrenstof', naam: 'Sterrenstof\u00ADpak', slot: 'pak', zeldzaam: true },
   { id: 'hoofd-sterrenkroon', naam: 'Sterren\u00ADkroon', slot: 'hoofd', zeldzaam: true },
@@ -432,4 +445,14 @@ export function spaardoel(punten: number, stand: Bemanningsstand): Spaardoel | n
 export function keerOefenenNodig(nog: number, punten: number, oefendagen: number): number | null {
   if (nog <= 0 || oefendagen <= 0 || punten <= 0) return null
   return Math.max(1, Math.ceil(nog / (punten / oefendagen)))
+}
+
+/** Het reeksspul dat hij als volgende uit het dagcadeau krijgt, of null als hij ze allemaal heeft. */
+export function volgendReeksspul(stand: Bemanningsstand): Spul | null {
+  return SPULLEN.find((s) => s.reeks && !stand.bezit.includes(s.id)) ?? null
+}
+
+/** Een spul geven (uit het dagcadeau). */
+export function geefSpul(stand: Bemanningsstand, spulId: string): Bemanningsstand {
+  return stand.bezit.includes(spulId) || !spulMetId(spulId) ? stand : { ...stand, bezit: [...stand.bezit, spulId] }
 }

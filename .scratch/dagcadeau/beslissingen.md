@@ -12,3 +12,5 @@ Onderzoeksnotitie:
 2. **Inhoud vooraf bekend, geen gokdeel**: extra punten, 10 op dag 1 oplopend tot 50 op dag 7, daarna blijft het 50. Hij ziet ook wat er morgen in zit.
 3. **Eén dag tussendoor mag**: de reeks breekt pas na twee dagen niet geopend, zodat een gemiste dag niet meteen alles kost.
 4. **Telt mee in de punten** als apart onderdeel ("dagcadeau"), zichtbaar in de puntenuitleg.
+5. **Elke 7e dag van de reeks ook een reeksspul** (Jeroen 10 dec, advies B). Alleen uit het dagcadeau te krijgen, in een vaste volgorde die hij vooraf ziet ("nog 3 dagen tot Vuurpak"): Vlammenpet, Vuurpak, Vuurvogel, Vlammencape, Vlambadge, daarna dezelfde vijf in blauw. Niet elke dag een spul, zodat de sterrenroute bijzonder blijft. Na tien weken alleen nog punten; dan breiden we uit.
+6. **Geen leaderboard** (Jeroen 10 dec): een ranglijst kan het leren tegenwerken, vooral voor wie onderaan staat.

@@ -2127,6 +2127,14 @@ button.regelvak:disabled {
   font: inherit;
   text-align: left;
 }
+.dagcadeau p {
+  margin: 0;
+}
+.dagcadeau svg {
+  flex: none;
+  background: radial-gradient(circle at 50% 45%, #2a3a7a 0%, #141b3a 70%);
+  border-radius: 12px;
+}
 .dagcadeau-dicht {
   border-color: var(--hint);
   cursor: pointer;

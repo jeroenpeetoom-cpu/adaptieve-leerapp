@@ -284,6 +284,7 @@ export function Bemanning({ onTerug }: { onTerug: () => void }) {
               <SpulOpPoppetje stand={stand} spulId={s.id} grootte={52} />
               {s.naam}
               {s.zeldzaam && ' ✨'}
+              {s.reeks && ' 🔥'}
             </button>
           ))}
         </div>
