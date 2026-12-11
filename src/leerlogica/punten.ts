@@ -36,7 +36,7 @@ export function telPunten(
   afgerondeMissies: number,
   strategiestappen: number,
   instellingen: Instellingen,
-  tafels: { rondes: number; beheerst: number } = { rondes: 0, beheerst: 0 },
+  tafels: { rondes: number; beheerst: number; mijlpalen?: number } = { rondes: 0, beheerst: 0 },
   dagcadeau = 0,
 ): Puntentelling {
   const codewoorden = pogingen.filter((p) => p.oordeel === 'goed' && p.hulp === 'vrij opgehaald' && !p.antwoordZelfToegevoegd).length
@@ -59,7 +59,7 @@ export function telPunten(
     zelfTeruggehaald: zelf * PUNTEN.zelfTeruggehaald,
     laterNogGeweten: later * PUNTEN.laterNogGeweten,
     strategie: strategiestappen * PUNTEN.strategiestap,
-    tafels: tafels.rondes * PUNTEN.tafelronde + tafels.beheerst * PUNTEN.tafelBeheerst,
+    tafels: tafels.rondes * PUNTEN.tafelronde + tafels.beheerst * PUNTEN.tafelBeheerst + (tafels.mijlpalen ?? 0),
     dagcadeau,
   }
   return { ...t, totaal: t.missies + t.codewoorden + t.zelfTeruggehaald + t.laterNogGeweten + t.strategie + t.tafels + t.dagcadeau }

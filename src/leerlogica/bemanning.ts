@@ -28,6 +28,8 @@ export interface Spul {
   zeldzaam?: boolean
   /** Alleen uit het dagcadeau, elke 7e dag van de reeks (spec dagcadeau, beslissing 5). */
   reeks?: boolean
+  /** Alleen te verdienen met een tafelmijlpaal (spec tafels, beslissing 10). */
+  mijlpaal?: boolean
 }
 
 export const POPPETJES: Poppetje[] = [
@@ -121,6 +123,11 @@ export const SPULLEN: Spul[] = [
   { id: 'maatje-vuurvogel-blauw', naam: 'Blauwe vuur\u00ADvogel', slot: 'maatje', reeks: true },
   { id: 'rug-vlammencape-blauw', naam: 'Blauwe vlammen\u00ADcape', slot: 'rug', reeks: true },
   { id: 'badge-vlam-blauw', naam: 'Blauwe vlam\u00ADbadge', slot: 'badge', reeks: true },
+  // Tafelmijlpalen
+  { id: 'maatje-zevenster', naam: 'Zeven\u00ADster', slot: 'maatje', mijlpaal: true },
+  { id: 'rug-octoarmen', naam: 'Octo\u00ADarmen', slot: 'rug', mijlpaal: true },
+  { id: 'badge-keerkampioen', naam: 'Keerkampioen-medaille', slot: 'badge', mijlpaal: true },
+  { id: 'badge-deelkampioen', naam: 'Deelkampioen-medaille', slot: 'badge', mijlpaal: true },
   // Zeldzaam: alleen als verrassing
   { id: 'pak-sterrenstof', naam: 'Sterrenstof\u00ADpak', slot: 'pak', zeldzaam: true },
   { id: 'hoofd-sterrenkroon', naam: 'Sterren\u00ADkroon', slot: 'hoofd', zeldzaam: true },

@@ -4,6 +4,7 @@ import {
   isKlaar,
   STRATEGIESTAPPEN,
   SOMMEN_VOOR_VOLLE_RONDE,
+  tafelmijlpalen,
   tafelstand,
   telPunten,
   type GeleerdMet,
@@ -52,10 +53,12 @@ export async function leesPunten(db: Database, instellingen: Instellingen): Prom
   const perRonde = new Map<string, number>()
   for (const p of tafelpogingen) perRonde.set(p.rondeId, (perRonde.get(p.rondeId) ?? 0) + 1)
   const rondes = [...perRonde.values()].filter((n) => n >= SOMMEN_VOOR_VOLLE_RONDE).length
-  const beheerst = [...tafelstand(tafelpogingen, instellingen.tijdzone).sommen.values()].filter((s) => s.beheerst).length
+  const tstand = tafelstand(tafelpogingen, instellingen.tijdzone)
+  const beheerst = [...tstand.sommen.values()].filter((s) => s.beheerst).length
+  const mijlpalen = tafelmijlpalen(tstand).reduce((som, m) => som + m.punten, 0)
 
   const cadeaus = Object.values(await leesGeopendeCadeaus(db)).reduce((a, b) => a + b, 0)
-  const telling = telPunten(pogingen, missies, stappen, instellingen, { rondes, beheerst }, cadeaus)
+  const telling = telPunten(pogingen, missies, stappen, instellingen, { rondes, beheerst, mijlpalen }, cadeaus)
   const ooit = await db.leesMeta('puntenOoit', 0)
   if (telling.totaal > ooit) await db.schrijfMeta('puntenOoit', telling.totaal)
   return { ...telling, totaal: Math.max(telling.totaal, ooit) }

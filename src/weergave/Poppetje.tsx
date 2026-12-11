@@ -346,6 +346,25 @@ function RugSpul({ id }: { id: string }) {
         </g>
       )
     }
+    case 'rug-octoarmen':
+      return (
+        <g fill="none" stroke="#8B5CF6" strokeWidth="6" strokeLinecap="round">
+          <path d="M40 76 Q20 62 10 70 Q4 76 12 80" />
+          <path d="M40 86 Q16 84 8 96 Q6 104 14 102" />
+          <path d="M40 96 Q24 106 20 120 Q20 128 28 124" />
+          <path d="M44 104 Q36 120 38 132" />
+          <path d="M80 76 Q100 62 110 70 Q116 76 108 80" />
+          <path d="M80 86 Q104 84 112 96 Q114 104 106 102" />
+          <path d="M80 96 Q96 106 100 120 Q100 128 92 124" />
+          <path d="M76 104 Q84 120 82 132" />
+          <g stroke="#E9D5FF" strokeWidth="1.6" strokeDasharray="0.1 5">
+            <path d="M38 77 Q20 64 11 71" />
+            <path d="M82 77 Q100 64 109 71" />
+            <path d="M38 87 Q17 86 10 96" />
+            <path d="M82 87 Q103 86 110 96" />
+          </g>
+        </g>
+      )
     case 'rug-vlammencape':
     case 'rug-vlammencape-blauw': {
       const k = vlamkleur(id)
@@ -426,6 +445,23 @@ function Badge({ id }: { id: string }) {
     case 'badge-hart':
     case 'badge-hart-paars':
       return <path d={`M${x} ${y + 6} C${x - 9} ${y} ${x - 6} ${y - 7} ${x} ${y - 3} C${x + 6} ${y - 7} ${x + 9} ${y} ${x} ${y + 6} Z`} fill={id === 'badge-hart' ? '#E5484D' : '#8B5CF6'} />
+    case 'badge-keerkampioen':
+    case 'badge-deelkampioen':
+      return (
+        <g>
+          <path d={`M${x - 5} ${y - 10} L${x - 1} ${y - 2} M${x + 5} ${y - 10} L${x + 1} ${y - 2}`} stroke={id === 'badge-keerkampioen' ? '#E5484D' : '#2F7BEA'} strokeWidth="3" />
+          <circle cx={x} cy={y + 3} r="7" fill="#F4C430" stroke="#B38B12" strokeWidth="1.4" />
+          {id === 'badge-keerkampioen' ? (
+            <path d={`M${x - 3} ${y} L${x + 3} ${y + 6} M${x + 3} ${y} L${x - 3} ${y + 6}`} stroke="#7A5A06" strokeWidth="1.6" strokeLinecap="round" />
+          ) : (
+            <g fill="#7A5A06">
+              <rect x={x - 3.5} y={y + 2.3} width="7" height="1.4" rx="0.7" />
+              <circle cx={x} cy={y - 0.2} r="1.1" />
+              <circle cx={x} cy={y + 6.2} r="1.1" />
+            </g>
+          )}
+        </g>
+      )
     case 'badge-vlam':
     case 'badge-vlam-blauw':
       return <Vlam x={x} y={y + 7} h={15} id={id} />
@@ -505,6 +541,23 @@ function Maatje({ id }: { id: string }) {
           <path d="M-3 9 Q0 17 3 9 Z" fill="#F59E0B" />
         </g>
       )
+    case 'maatje-zevenster': {
+      const punten = Array.from({ length: 14 }, (_, i) => {
+        const hoek = (Math.PI / 7) * i - Math.PI / 2
+        const straal = i % 2 === 0 ? 13 : 6
+        return `${(straal * Math.cos(hoek)).toFixed(1)},${(straal * Math.sin(hoek)).toFixed(1)}`
+      }).join(' ')
+      return (
+        <g transform="translate(103 120)">
+          <circle r="15" fill="#C9B6FF" opacity="0.35" />
+          <polygon points={punten} fill="#FFE45C" stroke="#8B5CF6" strokeWidth="1.5" strokeLinejoin="round" />
+          <circle cx="-2.5" cy="-1" r="1.1" fill="#1B2233" />
+          <circle cx="2.5" cy="-1" r="1.1" fill="#1B2233" />
+          <path d="M-2.5 2.5 Q0 4.5 2.5 2.5" fill="none" stroke="#1B2233" strokeWidth="1" />
+          <text x="0" y="-15" textAnchor="middle" fontSize="7" fontWeight="700" fill="#FFE45C">7</text>
+        </g>
+      )
+    }
     case 'maatje-vuurvogel':
     case 'maatje-vuurvogel-blauw': {
       const k = vlamkleur(id)

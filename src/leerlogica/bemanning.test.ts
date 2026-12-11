@@ -25,7 +25,7 @@ describe('de sterrenroute', () => {
     const route = sterrenroute()
     expect(route).toEqual(sterrenroute())
     expect(route[0]).toMatchObject({ vanaf: 100, beloning: { soort: 'spul', id: 'pak-rood' } })
-    const zeldzaam = SPULLEN.filter((s) => s.zeldzaam || s.reeks).map((s) => s.id)
+    const zeldzaam = SPULLEN.filter((s) => s.zeldzaam || s.reeks || s.mijlpaal).map((s) => s.id)
     for (const s of route) {
       const ids = s.beloning.soort === 'keuze' ? s.beloning.ids : [s.beloning.id]
       for (const id of ids) expect(zeldzaam).not.toContain(id)
@@ -37,7 +37,7 @@ describe('de sterrenroute', () => {
     expect(tweede.at(-1)!.vanaf).toBeGreaterThan(12500)
     const ids = sterrenroute().flatMap((s) => (s.beloning.soort === 'keuze' ? s.beloning.ids : s.beloning.soort === 'spul' ? [s.beloning.id] : []))
     // Elk spul op de route komt één keer voor, behalve de keuzes die later terugkomen.
-    expect(new Set(ids).size).toBe(SPULLEN.filter((s) => !s.zeldzaam && !s.reeks).length)
+    expect(new Set(ids).size).toBe(SPULLEN.filter((s) => !s.zeldzaam && !s.reeks && !s.mijlpaal).length)
     // Wie nu net voorbij het oude eind zit, heeft weer iets om voor te sparen.
     expect(komendeStappen(4975, 1)[0]).toMatchObject({ vanaf: 5000 })
   })
@@ -52,7 +52,7 @@ describe('de sterrenroute', () => {
       const b = stap.beloning
       stand = claim(stand, punten, stap.id, b.soort === 'keuze' ? b.ids.find((id) => !stand.bezit.includes(id)) : undefined)
     }
-    const opRoute = SPULLEN.filter((s) => !s.zeldzaam && !s.reeks).map((s) => s.id)
+    const opRoute = SPULLEN.filter((s) => !s.zeldzaam && !s.reeks && !s.mijlpaal).map((s) => s.id)
     expect([...stand.bezit].sort()).toEqual([...opRoute].sort())
     expect(stand.poppetjes).toHaveLength(9)
     expect(claimbaar(punten, stand)).toEqual([])

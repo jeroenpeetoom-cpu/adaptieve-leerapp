@@ -16,6 +16,7 @@ import {
   vorigeRonde,
   duurTekst,
   volgendeLimiet,
+  tafelmijlpalen,
   antwoordVan,
   somTekst,
   ONDERHOUD_PER_RONDE,
@@ -274,5 +275,25 @@ describe('deeltafels (spec tafels, beslissing 9)', () => {
       return n
     }
     expect(tel('7x8')).toBeGreaterThan(2 * tel('6x8'))
+  })
+})
+
+describe('tafelmijlpalen (spec tafels, beslissing 10)', () => {
+  const dagen = (ids: string[]) => [1, 2].flatMap((dag) => ids.map((id) => poging(id, 'goed', 1500, dag, { rondeId: `m${dag}` })))
+  it('een volle tafel levert punten op, meer voor een moeilijke tafel, en bij 7 en 8 een spul', () => {
+    const twee = tafelmijlpalen(tafelstand(dagen(sommenVanTafel(2).map((x) => x.id)), TZ))
+    expect(twee).toEqual([expect.objectContaining({ id: 'keer-2', punten: 25, spul: undefined })])
+    const zeven = tafelmijlpalen(tafelstand(dagen(sommenVanTafel(7).map((x) => x.id)), TZ))
+    expect(zeven).toEqual([expect.objectContaining({ id: 'keer-7', punten: 100, spul: 'maatje-zevenster' })])
+  })
+  it('een tafel met één som zonder ster telt nog niet', () => {
+    const ids = sommenVanTafel(8).map((x) => x.id)
+    expect(tafelmijlpalen(tafelstand([...dagen(ids.slice(1)), poging(ids[0], 'goed', 1500, 1)], TZ))).toEqual([])
+  })
+  it('alle tafels vol: keerkampioen met medaille, en samen 775 punten', () => {
+    const alle = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].flatMap((b) => sommenVanTafel(b).map((x) => x.id))
+    const m = tafelmijlpalen(tafelstand(dagen(alle), TZ))
+    expect(m.find((x) => x.id === 'keer-kampioen')).toMatchObject({ punten: 250, spul: 'badge-keerkampioen' })
+    expect(m.reduce((s, x) => s + x.punten, 0)).toBe(775)
   })
 })

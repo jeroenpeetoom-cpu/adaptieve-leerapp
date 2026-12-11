@@ -518,3 +518,49 @@ export function duurTekst(ms: number): string {
   const min = Math.floor(s / 60)
   return min === 0 ? `${s} s` : `${min} min ${String(s % 60).padStart(2, '0')} s`
 }
+
+/**
+ * Mijlpalen (spec tafels, beslissing 10): een tafel helemaal vol sterren levert punten op, meer voor de
+ * moeilijke tafels; 7 en 8 geven er ook een eigen spul bij. Alle tafels vol: kampioen, met een medaille.
+ */
+export const TAFELBONUS: Record<number, number> = { 1: 25, 2: 25, 5: 25, 10: 25, 3: 50, 4: 50, 9: 50, 6: 75, 7: 100, 8: 100 }
+export const KAMPIOEN_BONUS = 250
+const TAFELSPUL: Partial<Record<number, string>> = { 7: 'maatje-zevenster', 8: 'rug-octoarmen' }
+
+export interface Tafelmijlpaal {
+  id: string
+  soort: Somsoort
+  /** De tafel, of null voor kampioen (alle tafels). */
+  tafel: number | null
+  punten: number
+  /** Een spul voor de bemanning, als er een bij hoort. */
+  spul?: string
+  tekst: string
+}
+
+export function tafelmijlpalen(stand: Tafelstand): Tafelmijlpaal[] {
+  const uit: Tafelmijlpaal[] = []
+  for (const soort of ['keer', 'deel'] as const) {
+    const vol = TAFELVOLGORDE.filter((b) => sommenVanTafel(b, soort).every((x) => stand.sommen.get(x.id)?.beheerst))
+    const naam = soort === 'keer' ? 'Tafel' : 'Deeltafel'
+    for (const b of vol)
+      uit.push({
+        id: `${soort}-${b}`,
+        soort,
+        tafel: b,
+        punten: TAFELBONUS[b],
+        spul: soort === 'keer' ? TAFELSPUL[b] : undefined,
+        tekst: `${naam} van ${b} vol sterren!`,
+      })
+    if (vol.length === TAFELVOLGORDE.length)
+      uit.push({
+        id: `${soort}-kampioen`,
+        soort,
+        tafel: null,
+        punten: KAMPIOEN_BONUS,
+        spul: soort === 'keer' ? 'badge-keerkampioen' : 'badge-deelkampioen',
+        tekst: soort === 'keer' ? 'Keerkampioen: alle keertafels vol sterren!' : 'Deelkampioen: alle deeltafels vol sterren!',
+      })
+  }
+  return uit
+}

@@ -7,6 +7,9 @@ import {
   somTekst,
   sommenVanTafel,
   type Somsoort,
+  spulMetId,
+  tafelmijlpalen,
+  type Tafelmijlpaal,
   duurTekst,
   kiesRonde,
   rondeduurMs,
@@ -29,6 +32,8 @@ import {
   type Truc,
 } from '../leerlogica'
 import type { Database } from '../opslag/database'
+import { geefMijlpaalspullen } from '../opslag/bemanning'
+import { SpulTekening } from '../weergave/Poppetje'
 
 const TZ = STANDAARD_INSTELLINGEN.tijdzone
 const nu = () => new Date().toISOString()
@@ -95,6 +100,19 @@ export function TafelScherm({ db, onTerug, onBezig }: { db: Database; onTerug: (
   }, [ronde, onBezig])
 
   const stand = useMemo(() => (pogingen ? tafelstand(pogingen, TZ) : null), [pogingen])
+  /** Nieuwe mijlpalen om te vieren (spec tafels, beslissing 10). */
+  const [vieren, setVieren] = useState<Tafelmijlpaal[]>([])
+  useEffect(() => {
+    if (!stand) return
+    void (async () => {
+      const gezien = await db.leesMeta<string[]>('tafelmijlpalenGezien', [])
+      const nieuw = tafelmijlpalen(stand).filter((m) => !gezien.includes(m.id))
+      if (nieuw.length === 0) return
+      await geefMijlpaalspullen(db, nieuw.flatMap((m) => (m.spul ? [m.spul] : [])))
+      await db.schrijfMeta('tafelmijlpalenGezien', [...gezien, ...nieuw.map((m) => m.id)])
+      setVieren((oud) => [...oud, ...nieuw])
+    })()
+  }, [db, stand])
   if (!pogingen || !stand) return null
 
   function start() {
@@ -174,6 +192,7 @@ export function TafelScherm({ db, onTerug, onBezig }: { db: Database; onTerug: (
   return (
     <section className="kaart tafels">
       <h2>✖️ Tafels</h2>
+      {vieren.length > 0 && <Mijlpalen lijst={vieren} />}
       {bewijs && bewijs.totaal > 0 && (
         <div className="feedback feedback-goed tafelbewijs" role="status">
           <p>
@@ -272,6 +291,31 @@ export function TafelScherm({ db, onTerug, onBezig }: { db: Database; onTerug: (
         ← Terug
       </button>
     </section>
+  )
+}
+
+/** Volle tafels vieren: kampioen bovenaan, dan de tafels, met de spullen erbij. */
+function Mijlpalen({ lijst }: { lijst: Tafelmijlpaal[] }) {
+  const op = [...lijst].sort((a, b) => (a.tafel === null ? -1 : b.tafel === null ? 1 : a.punten - b.punten))
+  const totaal = lijst.reduce((s, m) => s + m.punten, 0)
+  return (
+    <div className="feedback feedback-goed mijlpalen claimmelding" role="status">
+      <p>
+        <strong>🏆 {lijst.length === 1 ? lijst[0].tekst : `+${totaal} punten voor je volle tafels!`}</strong>
+      </p>
+      <ul>
+        {op.map((m) => (
+          <li key={m.id}>
+            {m.spul && <SpulTekening spulId={m.spul} slot={spulMetId(m.spul)!.slot} grootte={44} />}
+            <span>
+              {lijst.length > 1 && <>{m.tekst} </>}
+              <strong>+{m.punten} punten</strong>
+              {m.spul && <> en {spulMetId(m.spul)!.naam.replace(/\u00AD/g, '')} voor je bemanning!</>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }
 
