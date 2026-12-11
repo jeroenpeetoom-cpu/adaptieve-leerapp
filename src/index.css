@@ -1811,6 +1811,9 @@ button.regelvak:disabled {
   margin: 0.25rem 0;
 }
 
+.tafelfase {
+  font-weight: 600;
+}
 .tafelraster {
   margin: 1rem 0 0.5rem;
   display: grid;

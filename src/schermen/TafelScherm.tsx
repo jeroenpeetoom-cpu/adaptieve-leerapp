@@ -1,6 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  antwoordVan,
   DAGDOEL_RONDES,
+  ONDERHOUD_PER_RONDE,
+  ontleed,
+  somTekst,
+  sommenVanTafel,
+  type Somsoort,
   duurTekst,
   kiesRonde,
   rondeduurMs,
@@ -32,22 +38,22 @@ const TERUG_NA = 3
 const STATUSTEKEN = { nieuw: '·', bezig: '…', vlot: '✓', beheerst: '★' } as const
 
 /** Het raster van alle sommen: zo ziet de leerling wat er al zit (kennis), los van de trucs (strategie). */
-function Raster({ stand }: { stand: Tafelstand }) {
+function Raster({ stand, soort }: { stand: Tafelstand; soort: Somsoort }) {
   return (
-    <div className="tafelraster" role="table" aria-label="Alle sommen">
+    <div className="tafelraster" role="table" aria-label={soort === 'deel' ? 'Alle deelsommen' : 'Alle keersommen'}>
       {Array.from({ length: 10 }, (_, i) => i + 1).map((b) => {
-        const actief = stand.actief.includes(b)
+        const actief = (soort === 'deel' ? stand.actiefDeel : stand.actief).includes(b)
         return (
           <div key={b} className={`tafelrij ${actief ? '' : 'tafelrij-dicht'}`} role="row">
             <span className="tafelrij-kop" role="rowheader">
               {actief ? '' : '🔒'}
               {b}
             </span>
-            {Array.from({ length: 10 }, (_, j) => {
-              const st = stand.sommen.get(`${j + 1}x${b}`)!
+            {sommenVanTafel(b, soort).map((x, j) => {
+              const st = stand.sommen.get(x.id)!
               const status = somstatus(st)
               return (
-                <span key={j} role="cell" className={`tafelcel tafelcel-${status}`} title={`${j + 1} × ${b}: ${status}`}>
+                <span key={j} role="cell" className={`tafelcel tafelcel-${status}`} title={`${somTekst(x)}: ${status}`}>
                   {STATUSTEKEN[status]}
                 </span>
               )
@@ -74,6 +80,8 @@ export function TafelScherm({ db, onTerug, onBezig }: { db: Database; onTerug: (
   const [planVariant, setPlanVariant] = useState(0)
   /** Na de ronde: de som waar de leerling een plan voor kiest (spec tafels, beslissing 6). */
   const [planVoor, setPlanVoor] = useState<Som | null>(null)
+  /** Bij de deeltafels: ook het raster van de keertafels laten zien. */
+  const [toonKeer, setToonKeer] = useState(false)
 
   useEffect(() => {
     void (async () => {
@@ -155,8 +163,10 @@ export function TafelScherm({ db, onTerug, onBezig }: { db: Database; onTerug: (
   const bewijs = klaar ? rondebewijs(pogingen, klaar.id, TZ) : null
   const trucs = klaar ? [...new Set(pogingen.filter((p) => p.rondeId === klaar.id && p.truc).map((p) => p.truc!))] : []
   const planUitkomst = klaar?.voornemen ? uitkomstTafelvoornemen(klaar.voornemen, pogingen) : null
-  const planSom = klaar?.voornemen?.som.replace('x', ' × ')
-  const beheerst = [...stand.sommen.values()].filter((s) => s.beheerst).length
+  const planSom = klaar?.voornemen ? somTekst(ontleed(klaar.voornemen.som)) : undefined
+  const beheerst = [...stand.sommen.values()].filter((s) => s.beheerst && s.som.soort === 'keer').length
+  const beheerstDeel = [...stand.sommen.values()].filter((s) => s.beheerst && s.som.soort === 'deel').length
+  const deelGeoefend = pogingen.some((p) => p.som.includes(':'))
   const vandaag = rondesVandaag(pogingen, nu(), TZ).length
   const doelGehaald = vandaag >= DAGDOEL_RONDES
   const vorige = klaar ? vorigeRonde(pogingen, klaar.id) : undefined
@@ -188,6 +198,13 @@ export function TafelScherm({ db, onTerug, onBezig }: { db: Database; onTerug: (
           )}
           {bewijs.nuBeheerst > 0 && <p>★ {bewijs.nuBeheerst} {bewijs.nuBeheerst === 1 ? 'som zit' : 'sommen zitten'} er nu echt in.</p>}
           {bewijs.nieuweTafels.length > 0 && <p>🔓 Nieuwe tafel erbij: {bewijs.nieuweTafels.join(', ')}.</p>}
+          {bewijs.nieuweDeeltafels.length > 0 && (
+            <p>
+              {bewijs.nieuweDeeltafels.length > 1
+                ? `🎉 Alle keertafels zitten erin! Nu komen de deeltafels van ${bewijs.nieuweDeeltafels.join(', ')}.`
+                : `🔓 Nieuwe deeltafel erbij: ${bewijs.nieuweDeeltafels[0]}.`}
+            </p>
+          )}
           {klaar?.instap && stand.snel.length > 0 && (
             <p>Deze tafels kon je al vlot: {stand.snel.join(', ')}. Daar ga je meteen sneller mee verder.</p>
           )}
@@ -195,13 +212,26 @@ export function TafelScherm({ db, onTerug, onBezig }: { db: Database; onTerug: (
         </div>
       )}
       {voornemen && !planUitkomst && (
-        <p className="voornemen">📌 Je plan voor {voornemen.som.replace('x', ' × ')}: {voornemen.plan.replace(/^\S+\s/, '').toLowerCase()}. Die som komt de volgende ronde.</p>
+        <p className="voornemen">📌 Je plan voor {somTekst(ontleed(voornemen.som))}: {voornemen.plan.replace(/^\S+\s/, '').toLowerCase()}. Die som komt de volgende ronde.</p>
       )}
       {!stand.instapGedaan ? (
         <p>
           Eerst kijken wat je al kunt: van elke tafel twee sommen. Je hebt 10 seconden per som. Typ het antwoord: is het goed, dan gaat het
           vanzelf door.
         </p>
+      ) : stand.deelOpen ? (
+        <>
+          <p className="tafelfase">⭐ Keertafels: 100 van de 100 zitten erin. In elke ronde komen er {ONDERHOUD_PER_RONDE} terug, zodat je ze blijft weten.</p>
+          {!deelGeoefend && (
+            <p>
+              Nu komen de <strong>deeltafels</strong>. Bij 56 : 8 zoek je de keersom die je al kent: 7 × 8 = 56, dus 56 : 8 = 7.
+            </p>
+          )}
+          <p className="gedempt">
+            Je oefent nu de deeltafels van {[...stand.actiefDeel].sort((a, b) => a - b).join(', ')}. Hoe sneller je een som weet, hoe korter de
+            tijd wordt, tot 3 seconden. {beheerstDeel > 0 && `${beheerstDeel} van de 100 deelsommen zitten er al echt in.`}
+          </p>
+        </>
       ) : (
         <p className="gedempt">
           Je oefent nu de tafels van {[...stand.actief].sort((a, b) => a - b).join(', ')}. Hoe sneller je een som weet, hoe korter de tijd
@@ -227,7 +257,17 @@ export function TafelScherm({ db, onTerug, onBezig }: { db: Database; onTerug: (
               ? 'Nog één ronde voor vandaag'
               : 'Start een ronde'}
       </button>
-      <Raster stand={stand} />
+      {stand.deelOpen && (
+        <div className="vakken" role="tablist" aria-label="Welk raster">
+          <button role="tab" aria-selected={!toonKeer} className={`vakknop ${!toonKeer ? 'gekozen' : ''}`} onClick={() => setToonKeer(false)}>
+            ➗ Delen
+          </button>
+          <button role="tab" aria-selected={toonKeer} className={`vakknop ${toonKeer ? 'gekozen' : ''}`} onClick={() => setToonKeer(true)}>
+            ✖️ Keer
+          </button>
+        </div>
+      )}
+      <Raster stand={stand} soort={stand.deelOpen && !toonKeer ? 'deel' : 'keer'} />
       <button className="link" onClick={onTerug}>
         ← Terug
       </button>
@@ -305,7 +345,7 @@ function Ronde({
     veld.current?.focus()
     const klok = window.setTimeout(() => {
       const waarde = veld.current?.value.trim() ?? ''
-      const goed = String(beurt.som.uitkomst)
+      const goed = String(antwoordVan(beurt.som))
       beoordeel(waarde === '' || goed.startsWith(waarde) ? 'te laat' : 'fout', waarde)
     }, limietSec * 1000)
     return () => window.clearTimeout(klok)
@@ -313,8 +353,8 @@ function Ronde({
   }, [index, na])
 
   if (!beurt) return null
-  const goedAntwoord = String(beurt.som.uitkomst)
-  const somTekst = `${beurt.som.a} × ${beurt.som.b}`
+  const goedAntwoord = String(antwoordVan(beurt.som))
+  const tekst = somTekst(beurt.som)
   const metPlan = !na && ronde.voornemen?.som === beurt.som.id
 
   function typ(waarde: string) {
@@ -329,12 +369,12 @@ function Ronde({
   return (
     <section className="kaart tafelronde sessie-twee">
       <p className="voortgang">
-        {ronde.instap ? 'Kijken wat je al kunt' : 'Tafels'} · {Math.min(index + 1, beurten.length)} van {beurten.length}
+        {ronde.instap ? 'Kijken wat je al kunt' : stand.deelOpen ? 'Deeltafels' : 'Tafels'} · {Math.min(index + 1, beurten.length)} van {beurten.length}
       </p>
       <div className="sessie-vraag">
       {metPlan && <p className="voornemen">📌 Je plan: {ronde.voornemen!.plan.replace(/^\S+\s/, '').toLowerCase()}</p>}
       <p className="vraag tafelsom" aria-live="polite">
-        {somTekst} {na ? `= ${goedAntwoord}` : ''}
+        {tekst} {na ? `= ${goedAntwoord}` : ''}
       </p>
       {!na && (
         <div className="tafeltijd" aria-hidden="true">
@@ -360,7 +400,7 @@ function Ronde({
         inputMode="numeric"
         pattern="[0-9]*"
         autoComplete="off"
-        aria-label={`${beurt.som.a} keer ${beurt.som.b}`}
+        aria-label={beurt.som.soort === 'deel' ? `${beurt.som.uitkomst} gedeeld door ${beurt.som.b}` : `${beurt.som.a} keer ${beurt.som.b}`}
         value={invoer}
         onChange={(e) => typ(e.target.value)}
         onKeyDown={(e) => {

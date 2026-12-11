@@ -21,3 +21,9 @@ Onderzoeksnotitie: snel en zelf ophalen, gespreid herhalen, is het doel bij feit
    - Geen voorspelling vooraf: dat maakt de korte ronde langer zonder dat hij beter leert kiezen.
 7. **Terug: bij een fout meteen het goede antwoord** (Jeroen, 12 nov; vervangt het zelf kiezen van een truc uit beslissing 6). Na een fout of te laat toont de app het goede antwoord met de handigste truc erbij, en de leerling typt het antwoord over, zoals in de eerste versie. Het plan na de ronde (beslissing 6) blijft.
 8. **Dagdoel: 2 korte rondes per dag** (advies, 23 nov). Kort en vaak werkt bij rekenfeiten beter dan lang; met 2 rondes komen de lastige sommen twee keer zo vaak terug. Op het tafelscherm staat "Vandaag: 1 van de 2 rondes. Nog één!" en na de tweede "🎉 Klaar voor vandaag!"; daarna mag een extra ronde, maar hoeft niet. Een ronde telt mee vanaf 15 sommen. Na elke ronde toont de app hoe lang hij duurde, met de vorige (gewone) ronde ernaast. Het startscherm toont de stand van vandaag bij "Tafels oefenen".
+9. **Na alle keertafels: deeltafels, met keertafels als onderhoud** (Jeroen 11 dec, advies B). De leerling had alle 100 keersommen beheerst; rondes met alleen beheerste sommen leveren weinig op.
+   - De deeltafels gaan open zodra alle 100 keersommen beheerst zijn. Dezelfde opzet: eigen tijd per som van 10 naar 3 seconden, start met de deeltafels van 1, 2, 5 en 10, en een volgende deeltafel bij 8 van de 10 vlot. Eigen raster (➗ Delen) naast het keerraster.
+   - In elke ronde komen 4 keersommen terug als onderhoud, gespreid. Een beheerste som die weer misgaat, komt vaker terug tot hij weer vlot gaat (geldt voor keer en deel).
+   - De truc bij een deelsom is de keersom zoeken: "56 : 8, welke som van de tafel van 8 is 56? 7 × 8 = 56, dus 7."
+   - Startscherm: "➗ Tafels oefenen: deeltafels · Keertafels ⭐ 100/100". Dagdoel blijft 2 rondes.
+   - Later (C): tafels met nullen (6 × 40) en tafels boven de 10.

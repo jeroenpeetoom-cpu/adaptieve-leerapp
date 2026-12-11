@@ -16,6 +16,9 @@ import {
   vorigeRonde,
   duurTekst,
   volgendeLimiet,
+  antwoordVan,
+  somTekst,
+  ONDERHOUD_PER_RONDE,
   type Tafelpoging,
   type Tafeluitkomst,
 } from './tafels'
@@ -164,7 +167,8 @@ describe('bewijs na de ronde', () => {
     expect(b.goed).toBe(2)
   })
   it('ontleedt een som', () => {
-    expect(ontleed('7x8')).toEqual({ id: '7x8', a: 7, b: 8, uitkomst: 56 })
+    expect(ontleed('7x8')).toEqual({ id: '7x8', a: 7, b: 8, uitkomst: 56, soort: 'keer' })
+    expect(ontleed('56:8')).toEqual({ id: '56:8', a: 7, b: 8, uitkomst: 56, soort: 'deel' })
   })
 })
 
@@ -223,5 +227,52 @@ describe('dagdoel en duur', () => {
   it('schrijft een duur kort op', () => {
     expect(duurTekst(50_000)).toBe('50 s')
     expect(duurTekst(130_000)).toBe('2 min 10 s')
+  })
+})
+
+describe('deeltafels (spec tafels, beslissing 9)', () => {
+  /** Alle 100 keersommen op twee dagen binnen 3 seconden goed. */
+  const allesBeheerst = (): Tafelpoging[] =>
+    instap([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]).concat([1, 2].flatMap((dag) => [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].flatMap((b) => sommenVanTafel(b).map((x) => poging(x.id, 'goed', 1500, dag, { rondeId: `k${dag}` })))))
+
+  it('laat een deelsom zien als "56 : 8" met antwoord 7', () => {
+    const d = ontleed('56:8')
+    expect(somTekst(d)).toBe('56 : 8')
+    expect(antwoordVan(d)).toBe(7)
+    expect(somTekst(ontleed('7x8'))).toBe('7 × 8')
+    expect(antwoordVan(ontleed('7x8'))).toBe(56)
+  })
+  it('gaan pas open als alle keersommen beheerst zijn, met de vier starttafels', () => {
+    const bijna = allesBeheerst().filter((p) => !(p.som === '7x8' && p.rondeId === 'k2'))
+    expect(tafelstand(bijna, TZ).deelOpen).toBe(false)
+    const stand = tafelstand(allesBeheerst(), TZ)
+    expect(stand.deelOpen).toBe(true)
+    expect(stand.actiefDeel).toEqual([1, 2, 5, 10])
+  })
+  it('een ronde is vooral delen, met een paar keersommen als onderhoud', () => {
+    const stand = tafelstand(allesBeheerst(), TZ)
+    const { sommen } = kiesRonde(stand, '2026-11-10T10:00:00.000Z', TZ, vast(3))
+    expect(sommen).toHaveLength(20)
+    expect(sommen.filter((x) => x.soort === 'keer')).toHaveLength(ONDERHOUD_PER_RONDE)
+    expect(sommen.filter((x) => x.soort === 'deel').every((x) => [1, 2, 5, 10].includes(x.b))).toBe(true)
+  })
+  it('een volgende deeltafel komt erbij als 8 van de 10 vlot gaan', () => {
+    const vlot = [1, 2, 5, 10].flatMap((b) => sommenVanTafel(b, 'deel').map((x) => poging(x.id, 'goed', 2500, 3, { rondeId: 'd3' })))
+    const alle = [...allesBeheerst(), ...vlot]
+    expect(tafelstand(alle, TZ).actiefDeel).toEqual([1, 2, 5, 10, 3])
+    expect(rondebewijs(alle, 'd3', TZ).nieuweDeeltafels).toEqual([3])
+  })
+  it('geeft bij een deelsom de keersom als truc', () => {
+    expect(trucVoor(ontleed('56:8')).uitleg).toContain('7 × 8 = 56')
+  })
+  it('een beheerste keersom die weer misgaat, komt vaker terug', () => {
+    const mis = [...allesBeheerst(), poging('7x8', 'fout', 5000, 3, { rondeId: 'd3' })]
+    const stand = tafelstand(mis, TZ)
+    const tel = (id: string) => {
+      let n = 0
+      for (let i = 1; i <= 100; i++) n += kiesRonde(stand, '2026-11-04T10:00:00.000Z', TZ, vast(i)).sommen.filter((x) => x.id === id).length
+      return n
+    }
+    expect(tel('7x8')).toBeGreaterThan(2 * tel('6x8'))
   })
 })

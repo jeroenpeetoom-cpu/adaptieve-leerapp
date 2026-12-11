@@ -44,26 +44,48 @@ export const SOMMEN_PER_RONDE = 20
 /** Een beheerste som komt pas na zoveel dagen weer volop terug. */
 export const HERHAAL_BEHEERST_NA_DAGEN = 3
 
+export type Somsoort = 'keer' | 'deel'
+
 export interface Som {
+  /** "a x b" voor een keersom, "a·b : b" voor een deelsom (spec tafels, beslissing 9). */
   id: string
   a: number
   /** De tafel. */
   b: number
+  /** Het product a × b. */
   uitkomst: number
+  soort: Somsoort
 }
 
 export function som(a: number, b: number): Som {
-  return { id: `${a}x${b}`, a, b, uitkomst: a * b }
+  return { id: `${a}x${b}`, a, b, uitkomst: a * b, soort: 'keer' }
+}
+
+/** De deelsom (a·b) : b = a, uit de tafel van b. */
+export function deelsom(a: number, b: number): Som {
+  return { id: `${a * b}:${b}`, a, b, uitkomst: a * b, soort: 'deel' }
 }
 
 export function ontleed(id: string): Som {
+  if (id.includes(':')) {
+    const [p, b] = id.split(':').map(Number)
+    return deelsom(p / b, b)
+  }
   const [a, b] = id.split('x').map(Number)
   return som(a, b)
 }
 
-export function sommenVanTafel(b: number): Som[] {
-  return Array.from({ length: 10 }, (_, i) => som(i + 1, b))
+/** De som zoals de leerling hem ziet: "7 × 8" of "56 : 8". */
+export const somTekst = (s: Som): string => (s.soort === 'deel' ? `${s.uitkomst} : ${s.b}` : `${s.a} × ${s.b}`)
+/** Het goede antwoord: het product, of bij delen hoe vaak de tafel erin past. */
+export const antwoordVan = (s: Som): number => (s.soort === 'deel' ? s.a : s.uitkomst)
+
+export function sommenVanTafel(b: number, soort: Somsoort = 'keer'): Som[] {
+  return Array.from({ length: 10 }, (_, i) => (soort === 'deel' ? deelsom(i + 1, b) : som(i + 1, b)))
 }
+
+/** In elke ronde met deeltafels komen zoveel keersommen terug als onderhoud (spec tafels, beslissing 9). */
+export const ONDERHOUD_PER_RONDE = 4
 
 export interface Somstand {
   som: Som
@@ -81,6 +103,9 @@ export interface Tafelstand {
   sommen: Map<string, Somstand>
   /** Actieve tafels, in de volgorde waarin ze erbij kwamen. */
   actief: number[]
+  /** Deeltafels: open zodra alle keersommen beheerst zijn; actieve deeltafels in de volgorde waarin ze erbij kwamen. */
+  deelOpen: boolean
+  actiefDeel: number[]
   /** Tafels die in de instapronde meteen vlot gingen. */
   snel: number[]
   instapGedaan: boolean
@@ -92,8 +117,8 @@ export function volgendeLimiet(limietSec: number, uitkomst: Tafeluitkomst, tijdM
   return Math.max(MIN_SEC, Math.min(limietSec - 1, Math.ceil(tijdMs / 1000) + 1))
 }
 
-function vlotAantal(sommen: Map<string, Somstand>, b: number): number {
-  return sommenVanTafel(b).filter((s) => sommen.get(s.id)!.vlot).length
+function vlotAantal(sommen: Map<string, Somstand>, b: number, soort: Somsoort = 'keer'): number {
+  return sommenVanTafel(b, soort).filter((s) => sommen.get(s.id)!.vlot).length
 }
 
 /** Speelt alle pogingen op volgorde na: zo blijft een tafel die erbij kwam altijd actief. */
@@ -106,10 +131,10 @@ export function tafelstand(pogingen: Tafelpoging[], tijdzone: string): Tafelstan
   })
   const sommen = new Map<string, Somstand>()
   for (const b of TAFELVOLGORDE)
-    for (const s of sommenVanTafel(b))
+    for (const s of [...sommenVanTafel(b), ...sommenVanTafel(b, 'deel')])
       sommen.set(s.id, {
         som: s,
-        limietSec: snel.includes(b) ? BEGIN_SNELLE_TAFEL_SEC : MAX_SEC,
+        limietSec: s.soort === 'keer' && snel.includes(b) ? BEGIN_SNELLE_TAFEL_SEC : MAX_SEC,
         keer: 0,
         vlot: false,
         beheerst: false,
@@ -120,12 +145,24 @@ export function tafelstand(pogingen: Tafelpoging[], tijdzone: string): Tafelstan
   const voegToe = (b: number) => {
     if (!actief.includes(b)) actief.push(b)
   }
+  const actiefDeel: number[] = []
+  let deelOpen = false
   const snelleDagen = new Map<string, Set<string>>()
   const ontgrendel = () => {
     for (;;) {
       const volgende = TAFELVOLGORDE.find((b) => !actief.includes(b))
-      if (volgende === undefined || !actief.every((b) => vlotAantal(sommen, b) >= VLOT_VOOR_VOLGENDE)) return
+      if (volgende === undefined || !actief.every((b) => vlotAantal(sommen, b) >= VLOT_VOOR_VOLGENDE)) break
       voegToe(volgende)
+    }
+    if (!deelOpen && TAFELVOLGORDE.every((b) => sommenVanTafel(b).every((x) => sommen.get(x.id)!.beheerst))) {
+      deelOpen = true
+      actiefDeel.push(...TAFELVOLGORDE.slice(0, STARTTAFELS))
+    }
+    if (!deelOpen) return
+    for (;;) {
+      const volgende = TAFELVOLGORDE.find((b) => !actiefDeel.includes(b))
+      if (volgende === undefined || !actiefDeel.every((b) => vlotAantal(sommen, b, 'deel') >= VLOT_VOOR_VOLGENDE)) return
+      actiefDeel.push(volgende)
     }
   }
   let instapKlaar = false
@@ -154,7 +191,7 @@ export function tafelstand(pogingen: Tafelpoging[], tijdzone: string): Tafelstan
     snel.forEach(voegToe)
     ontgrendel()
   }
-  return { sommen, actief, snel, instapGedaan }
+  return { sommen, actief, snel, instapGedaan, deelOpen, actiefDeel }
 }
 
 /** Een willekeurig getal tussen 0 en 1; in tests vast, zodat de uitkomst voorspelbaar is. */
@@ -189,6 +226,8 @@ export function instapronde(toeval: Toeval): Som[] {
 }
 
 function gewicht(st: Somstand, nu: string, tijdzone: string): number {
+  // Beheerst, maar de laatste keer niet meer vlot: weer volop oefenen.
+  if (st.beheerst && !st.vlot) return 4
   if (st.beheerst) {
     const dagen = st.laatst ? dagenTussen(st.laatst, nu, tijdzone) : 99
     return dagen >= HERHAAL_BEHEERST_NA_DAGEN ? 1 : 0.15
@@ -218,23 +257,31 @@ export function kiesRonde(
   voorrang: string[] = [],
 ): { sommen: Som[]; instap: boolean } {
   if (!stand.instapGedaan) return { sommen: instapronde(toeval), instap: true }
-  const kandidaten = stand.actief.flatMap((b) => sommenVanTafel(b)).map((s) => stand.sommen.get(s.id)!)
-  const gekozen: Som[] = voorrang.filter((id) => stand.sommen.has(id)).map(ontleed)
-  const pool = kandidaten.filter((st) => !voorrang.includes(st.som.id)).map((st) => ({ st, w: gewicht(st, nu, tijdzone) }))
-  while (gekozen.length < aantal && pool.length > 0) {
-    const totaal = pool.reduce((t, k) => t + k.w, 0)
-    let r = toeval() * totaal
-    let i = 0
-    for (; i < pool.length - 1; i++) {
-      r -= pool[i].w
-      if (r <= 0) break
+  const trek = (pool: { st: Somstand; w: number }[], n: number, in_: Som[]) => {
+    while (n-- > 0 && pool.length > 0) {
+      const totaal = pool.reduce((t, k) => t + k.w, 0)
+      let r = toeval() * totaal
+      let i = 0
+      for (; i < pool.length - 1; i++) {
+        r -= pool[i].w
+        if (r <= 0) break
+      }
+      in_.push(pool.splice(i, 1)[0].st.som)
     }
-    gekozen.push(pool.splice(i, 1)[0].st.som)
   }
+  const metGewicht = (ids: Som[]) =>
+    ids.filter((x) => !voorrang.includes(x.id)).map((x) => stand.sommen.get(x.id)!).map((st) => ({ st, w: gewicht(st, nu, tijdzone) }))
+  const gekozen: Som[] = voorrang.filter((id) => stand.sommen.has(id)).map(ontleed)
+  const keer = metGewicht(stand.actief.flatMap((b) => sommenVanTafel(b)))
+  if (stand.deelOpen) {
+    // Deeltafels, met een paar keersommen als onderhoud (spec tafels, beslissing 9).
+    trek(keer, Math.max(0, Math.min(ONDERHOUD_PER_RONDE, aantal - gekozen.length)), gekozen)
+    trek(metGewicht(stand.actiefDeel.flatMap((b) => sommenVanTafel(b, 'deel'))), aantal - gekozen.length, gekozen)
+  } else trek(keer, aantal - gekozen.length, gekozen)
   return { sommen: doorElkaar(schud(gekozen, toeval)), instap: false }
 }
 
-export type Trucsoort = 'blijft' | 'nul-erachter' | 'omdraaien' | 'dubbel' | 'dubbel-dubbel' | 'drie-keer-dubbel' | 'helft-van-tien' | 'tien-min' | 'vijf-plus' | 'vijf-twee' | 'twee-plus'
+export type Trucsoort = 'keersom' | 'blijft' | 'nul-erachter' | 'omdraaien' | 'dubbel' | 'dubbel-dubbel' | 'drie-keer-dubbel' | 'helft-van-tien' | 'tien-min' | 'vijf-plus' | 'vijf-twee' | 'twee-plus'
 
 export interface Truc {
   soort: Trucsoort
@@ -269,6 +316,9 @@ function trucMet(t: number, n: number, uitkomst: number): Truc {
 
 /** Alle trucs die bij deze som werken: via het ene of het andere getal, of door om te draaien. */
 export function trucsVoor(s: Som, stand?: Tafelstand): Truc[] {
+  // Delen: zoek de keersom die je al kent.
+  if (s.soort === 'deel')
+    return [{ soort: 'keersom', naam: 'Zoek de keersom', uitleg: `Welke som van de tafel van ${s.b} is ${s.uitkomst}? ${s.a} × ${s.b} = ${s.uitkomst}, dus ${s.uitkomst} : ${s.b} = ${s.a}.` }]
   const { a, b, uitkomst } = s
   const uit: Truc[] = []
   const om = stand?.sommen.get(`${b}x${a}`)
@@ -337,15 +387,15 @@ export interface Tafelvoornemen {
 export function tafelplannen(s: Som, stand?: Tafelstand): { id: string; tekst: string }[] {
   const truc = trucsVoor(s, stand).find((t) => t.soort !== 'omdraaien') ?? trucVoor(s, stand)
   const plannen = [{ id: 'truc', tekst: `🧰 De truc gebruiken: ${truc.naam.toLowerCase()}` }]
-  if (s.a !== s.b) plannen.push({ id: 'omdraaien', tekst: `🔄 Omdraaien: ${s.b} × ${s.a}` })
-  plannen.push({ id: 'hardop', tekst: `🗣️ Een paar keer hardop zeggen: ${s.a} × ${s.b} = ${s.uitkomst}` })
+  if (s.soort === 'keer' && s.a !== s.b) plannen.push({ id: 'omdraaien', tekst: `🔄 Omdraaien: ${s.b} × ${s.a}` })
+  plannen.push({ id: 'hardop', tekst: `🗣️ Een paar keer hardop zeggen: ${somTekst(s)} = ${antwoordVan(s)}` })
   plannen.push({ id: 'rustig', tekst: '🧠 Eerst rustig rekenen in plaats van gokken' })
   return plannen
 }
 
 /** De vraag na de ronde, in een paar formuleringen: nooit twee keer achter elkaar dezelfde. */
 export function tafelplanVraag(variant: number, s: Som): string {
-  const som = `${s.a} × ${s.b}`
+  const som = somTekst(s)
   return [
     `Bij ${som} ging het nog mis. Wat doe je de volgende keer?`,
     `${som} was lastig. Hoe pak je hem de volgende keer aan?`,
@@ -380,6 +430,8 @@ export interface Rondebewijs {
   totaal: number
   /** Tafels die door deze ronde erbij kwamen. */
   nieuweTafels: number[]
+  /** Deeltafels die door deze ronde erbij kwamen (bij de eerste keer open: de starttafels). */
+  nieuweDeeltafels: number[]
   /** Sommen die door deze ronde beheerst zijn. */
   nuBeheerst: number
 }
@@ -403,6 +455,7 @@ export function rondebewijs(alle: Tafelpoging[], rondeId: string, tijdzone: stri
     goed: [...eerste.values()].filter((p) => p.uitkomst === 'goed').length,
     totaal: eerste.size,
     nieuweTafels: na.actief.filter((b) => !voor.actief.includes(b) && voor.instapGedaan),
+    nieuweDeeltafels: na.actiefDeel.filter((b) => !voor.actiefDeel.includes(b)),
     nuBeheerst: [...na.sommen.values()].filter((s) => s.beheerst && !voor.sommen.get(s.som.id)!.beheerst).length,
   }
 }
