@@ -11,6 +11,7 @@ import { NieuweBron } from './schermen/NieuweBron'
 import { Welkom } from './schermen/Profiel'
 import { Start } from './schermen/Start'
 import { TafelScherm } from './schermen/TafelScherm'
+import { SpellingScherm } from './schermen/SpellingScherm'
 import { Testfunctie } from './schermen/Testfunctie'
 
 type Scherm =
@@ -21,6 +22,7 @@ type Scherm =
   | { soort: 'instellingen' }
   | { soort: 'inzichten' }
   | { soort: 'tafels' }
+  | { soort: 'spelling' }
   | { soort: 'bemanning' }
 
 export default function App() {
@@ -55,6 +57,7 @@ export default function App() {
           onInzichten={() => setScherm({ soort: 'inzichten' })}
           onTestfunctie={() => setScherm({ soort: 'test' })}
           onTafels={() => setScherm({ soort: 'tafels' })}
+          onSpelling={() => setScherm({ soort: 'spelling' })}
           onBemanning={() => setScherm({ soort: 'bemanning' })}
         />
       )}
@@ -67,6 +70,7 @@ export default function App() {
         <Instellingen onTerug={() => void laad().then(naarStart)} onGewist={() => void laad().then(naarStart)} />
       )}
       {leerling && scherm.soort === 'tafels' && <TafelScherm db={echteDb} onTerug={naarStart} />}
+      {leerling && scherm.soort === 'spelling' && <SpellingScherm db={echteDb} leerling={leerling} onTerug={naarStart} />}
       {leerling && scherm.soort === 'bemanning' && <Bemanning onTerug={naarStart} />}
       {leerling && scherm.soort === 'inzichten' && <Inzichten onTerug={naarStart} />}
       {scherm.soort === 'test' && <Testfunctie onTerug={naarStart} />}

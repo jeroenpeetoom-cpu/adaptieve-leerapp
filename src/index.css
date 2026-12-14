@@ -2327,3 +2327,42 @@ button.regelvak:disabled {
     animation: none;
   }
 }
+
+/* Spelling (spec spelling) */
+.spellingknoppen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+.spellingknoppen .knop {
+  flex: 1;
+}
+.twijfelknop.gekozen {
+  border-color: var(--hint);
+  background: var(--actie-zacht);
+}
+.spellingdoel {
+  font-size: 1.1rem;
+}
+.spellinglukt {
+  list-style: none;
+  padding: 0;
+}
+.spellinglukt li {
+  margin: 0.3rem 0;
+}
+.ouderoverzicht {
+  margin: 1rem 0;
+  font-size: 0.9rem;
+}
+.ouderoverzicht ul {
+  padding-left: 1.1rem;
+}
+.ouderoverzicht li {
+  margin: 0.5rem 0;
+}
+.spelling label {
+  display: block;
+  margin: 0.5rem 0;
+}

@@ -1,7 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type { Leerling } from '../bronnen/leerling'
 import type { Bron, Bronpagina, Geheugenbeeld, Kaart, Plek, Route, Woordpaar } from '../bronnen/model'
-import type { Poging, SessieToestand, Tafelpoging } from '../leerlogica'
+import type { Poging, SessieToestand, Spellingpoging, Tafelpoging } from '../leerlogica'
 
 /** Echte gegevens en testgegevens staan in aparte databases, zodat ze nooit mengen. */
 export type Omgeving = 'echt' | 'test'
@@ -38,6 +38,7 @@ export class Database extends Dexie {
   kaarten!: EntityTable<Kaart, 'id'>
   plekken!: EntityTable<Plek, 'id'>
   tafelpogingen!: EntityTable<Tafelpoging, 'id'>
+  spellingpogingen!: EntityTable<Spellingpoging, 'id'>
 
   constructor(omgeving: Omgeving) {
     super(NAMEN[omgeving])
@@ -68,6 +69,9 @@ export class Database extends Dexie {
     })
     this.version(8).stores({
       tafelpogingen: 'id, som, rondeId, tijdstip',
+    })
+    this.version(9).stores({
+      spellingpogingen: 'id, vaardigheid, tijdstip',
     })
   }
 

@@ -64,3 +64,9 @@ export function Voorleesknop({ tekst, taal, vanzelf = false }: { tekst: string; 
     </button>
   )
 }
+
+/** Voorlezen vanuit code (dicteren bij spelling); null als er geen stem is of het geluid uit staat. */
+export function useVoorlezer(taal: Taal): ((tekst: string) => void) | null {
+  const stem = useStem(taal)
+  return stem ? (tekst: string) => spreek(tekst, stem) : null
+}

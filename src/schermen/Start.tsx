@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { Leerling } from '../bronnen/leerling'
 import { bronInfo, leeritemsVanBron } from '../bronnen/leeritems'
 import type { Bron, Plek, Woordpaar } from '../bronnen/model'
-import { DAGDOEL_RONDES, kalenderdag, vandaagToets, rondesVandaag, STANDAARD_INSTELLINGEN, tafelstand } from '../leerlogica'
+import { actiefDoel, bandVoor, DAGDOEL_RONDES, instapwoorden, kalenderdag, spellingprofiel, vandaagToets, rondesVandaag, STANDAARD_INSTELLINGEN, tafelstand } from '../leerlogica'
 import { echteDb } from '../opslag/database'
 import { verwijderBron } from '../opslag/verwijderen'
 import { GROEPSCODE, haalGedeeldeBronnen } from '../opslag/delen'
@@ -25,10 +25,11 @@ interface Props {
   onOpenBron: (bronId: string, topo: boolean) => void
   onTestfunctie: () => void
   onTafels: () => void
+  onSpelling: () => void
   onBemanning: () => void
 }
 
-export function Start({ leerling, onInstellingen, onInzichten, onNieuweBron, onOpenBron, onTestfunctie, onTafels, onBemanning }: Props) {
+export function Start({ leerling, onInstellingen, onInzichten, onNieuweBron, onOpenBron, onTestfunctie, onTafels, onSpelling, onBemanning }: Props) {
   const [bronnen, setBronnen] = useState<Bron[] | null>(null)
   const [paren, setParen] = useState<Woordpaar[]>([])
   const [plekken, setPlekken] = useState<Plek[]>([])
@@ -42,6 +43,7 @@ export function Start({ leerling, onInstellingen, onInzichten, onNieuweBron, onO
   const [nieuwVanGroep, setNieuwVanGroep] = useState<string[]>([])
   const [tafelrondes, setTafelrondes] = useState<number | null>(null)
   const [deeltafels, setDeeltafels] = useState(false)
+  const [spelling, setSpelling] = useState<string | null>(null)
   const laad = useCallback(async () => {
     setBronnen((await echteDb.bronnen.toArray()).sort((a, b) => b.aangemaakt.localeCompare(a.aangemaakt)))
     setParen(await echteDb.woordparen.toArray())
@@ -52,7 +54,18 @@ export function Start({ leerling, onInstellingen, onInzichten, onNieuweBron, onO
     const tafels = await echteDb.tafelpogingen.toArray()
     setTafelrondes(tafels.length > 0 ? rondesVandaag(tafels, nu(), STANDAARD_INSTELLINGEN.tijdzone).length : null)
     setDeeltafels(tafels.length > 0 && tafelstand(tafels, STANDAARD_INSTELLINGEN.tijdzone).deelOpen)
-  }, [])
+    const sp = await echteDb.spellingpogingen.toArray()
+    const doel = actiefDoel(spellingprofiel(sp, STANDAARD_INSTELLINGEN.tijdzone))
+    setSpelling(
+      instapwoorden(bandVoor(leerling.leerjaar), sp).length > 0
+        ? sp.length === 0
+          ? 'Eerst kijken wat je al kunt (ongeveer 5 minuten).'
+          : 'Nog een paar woorden om te kijken.'
+        : doel
+          ? `Je leert: ${doel.naam.toLowerCase()}.`
+          : 'Alles bij. Voeg fouten uit schoolwerk toe als je iets ziet terugkomen.',
+    )
+  }, [leerling.leerjaar])
 
   useEffect(() => {
     void laad()
@@ -209,6 +222,10 @@ export function Start({ leerling, onInstellingen, onInzichten, onNieuweBron, onO
                     ? '🎉 Vandaag klaar.'
                     : `Vandaag ${tafelrondes} van de ${DAGDOEL_RONDES} rondes.`}
               </span>
+            </button>
+            <button className="bron-knop" onClick={onSpelling}>
+              <strong>✏️ Spelling</strong>
+              <span className="gedempt">{spelling}</span>
             </button>
           </section>
           {backupNodig && (
