@@ -9,6 +9,8 @@ import {
   kalenderdag,
   normaliseerSpelling,
   spellingprofiel,
+  spellingpunten,
+  SPELLINGPUNTEN,
   spellingReflectievraag,
   STANDAARD_INSTELLINGEN,
   STATUSVOLGORDE,
@@ -38,7 +40,7 @@ interface Opdracht {
 type Fase =
   | { soort: 'thuis' }
   | { soort: 'check'; opdrachten: Opdracht[]; i: number }
-  | { soort: 'les'; doel: Vaardigheid; opdrachten: Opdracht[]; i: number; voor: Spellingprofiel; start: string }
+  | { soort: 'les'; doel: Vaardigheid; opdrachten: Opdracht[]; i: number; voor: Spellingprofiel; start: string; lesId: string; puntenVoor: number }
   | { soort: 'klaar'; tekst: string[] }
   | { soort: 'school' }
 
@@ -113,9 +115,11 @@ export function SpellingScherm({ db, leerling, onTerug }: { db: Database; leerli
     const doel = actiefDoel(spellingprofiel(alle, TZ))
     setFase({
       soort: 'klaar',
-      tekst: doel
-        ? ['Klaar met kijken. Dank je!', `Je eerste leerdoel: ${doel.doel}`]
-        : ['Klaar met kijken. Dank je!', 'Er is nu geen spelling die extra oefening nodig heeft. Knap!'],
+      tekst: [
+        `🏅 +${SPELLINGPUNTEN.instap} punten`,
+        'Klaar met kijken. Dank je!',
+        doel ? `Je eerste leerdoel: ${doel.doel}` : 'Er is nu geen spelling die extra oefening nodig heeft. Knap!',
+      ],
     })
   }
 
@@ -123,13 +127,24 @@ export function SpellingScherm({ db, leerling, onTerug }: { db: Database; leerli
     void db.schrijfMeta('spellingVariant', variant + 1)
     setVariant(variant + 1)
     const items = stelLesSamen(profiel!, doel, pogingen!, vandaag)
-    setFase({ soort: 'les', doel, opdrachten: items.map((x) => ({ vaardigheid: x.vaardigheid, item: x.item, vorm: x.vorm })), i: 0, voor: profiel!, start: nu() })
+    setFase({
+      soort: 'les',
+      doel,
+      opdrachten: items.map((x) => ({ vaardigheid: x.vaardigheid, item: x.item, vorm: x.vorm })),
+      i: 0,
+      voor: profiel!,
+      start: nu(),
+      lesId: crypto.randomUUID(),
+      puntenVoor: spellingpunten(pogingen!, TZ, band),
+    })
   }
 
   function lesKlaar(f: Extract<Fase, { soort: 'les' }>, alle: Spellingpoging[]) {
     const na = spellingprofiel(alle, TZ)
     const les = alle.filter((p) => p.tijdstip >= f.start)
+    const erbij = spellingpunten(alle, TZ, band) - f.puntenVoor
     const tekst = [`Les klaar: ${les.filter((p) => p.goed && !p.hint).length} van de ${les.length} zelf goed.`]
+    if (erbij > 0) tekst.unshift(`🏅 +${erbij} punten`)
     const zeker = les.filter((p) => p.zeker === 'zeker')
     if (zeker.length > 0) tekst.push(`Als je zeker was, had je het ${zeker.filter((p) => p.goed).length} van de ${zeker.length} keer goed.`)
     for (const st of na.vaardigheden) {
@@ -152,7 +167,8 @@ export function SpellingScherm({ db, leerling, onTerug }: { db: Database; leerli
           opdracht={o}
           metHulp={fase.soort === 'les'}
           variant={variant + fase.i}
-          onKlaar={async (p) => {
+          onKlaar={async (poging) => {
+            const p = fase.soort === 'les' ? { ...poging, lesId: fase.lesId } : poging
             await bewaar(p)
             const alle = [...pogingen!, p]
             let opdrachten = fase.opdrachten

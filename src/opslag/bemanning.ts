@@ -47,6 +47,6 @@ export async function geefMijlpaalspullen(db: Database, spullen: string[]): Prom
 
 /** Op hoeveel verschillende dagen hij geoefend heeft (woorden, topo of tafels), voor "nog ongeveer 2 keer oefenen". */
 export async function telOefendagen(db: Database, tijdzone: string): Promise<number> {
-  const tijden = [...(await db.pogingen.toArray()), ...(await db.tafelpogingen.toArray())].map((p) => p.tijdstip)
+  const tijden = [...(await db.pogingen.toArray()), ...(await db.tafelpogingen.toArray()), ...(await db.spellingpogingen.toArray())].map((p) => p.tijdstip)
   return new Set(tijden.map((t) => kalenderdag(t, tijdzone))).size
 }

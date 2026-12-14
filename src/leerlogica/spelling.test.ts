@@ -3,6 +3,8 @@ import {
   actiefDoel,
   bandVoor,
   codeerFout,
+  spellingpunten,
+  SPELLINGPUNTEN,
   denkstapOpties,
   stelLesSamen,
   herhaalstapel,
@@ -182,5 +184,17 @@ describe('een les', () => {
     expect(a.filter((x) => x.past)).toHaveLength(1)
     expect(a.findIndex((x) => x.past)).not.toBe(b.findIndex((x) => x.past))
     expect(a.at(-1)!.tekst).toBe('Ik wist het gewoon')
+  })
+})
+
+describe('spellingpunten', () => {
+  it('voor de instapcheck, een afgemaakte les, zelf goed en een vaardigheid die zelfstandig gaat', () => {
+    const probes = instapwoorden('groep 4-5', []).map((x) => p(x.vaardigheid.id, x.item.woord, true, 1, { vorm: 'probe' }))
+    expect(spellingpunten(probes, TZ, 'groep 4-5')).toBe(SPELLINGPUNTEN.instap)
+    const les = ['hond', 'hand', 'bord', 'paard'].map((w, i) => p('verlengen', w, i !== 3, 2, { lesId: 'l1', hint: i === 2 }))
+    // 4 woorden = een les (10), 2 zelf goed (2).
+    expect(spellingpunten([...probes, ...les], TZ, 'groep 4-5')).toBe(SPELLINGPUNTEN.instap + 10 + 2)
+    const zelfstandig = [...les, p('verlengen', 'woord', true, 3), p('verlengen', 'brood', true, 3)]
+    expect(spellingpunten(zelfstandig, TZ, 'groep 4-5')).toBe(10 + 4 + SPELLINGPUNTEN.zelfstandig)
   })
 })

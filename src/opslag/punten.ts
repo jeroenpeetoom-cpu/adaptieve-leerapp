@@ -4,6 +4,8 @@ import {
   isKlaar,
   STRATEGIESTAPPEN,
   SOMMEN_VOOR_VOLLE_RONDE,
+  bandVoor,
+  spellingpunten,
   tafelmijlpalen,
   tafelstand,
   telPunten,
@@ -58,7 +60,9 @@ export async function leesPunten(db: Database, instellingen: Instellingen): Prom
   const mijlpalen = tafelmijlpalen(tstand).reduce((som, m) => som + m.punten, 0)
 
   const cadeaus = Object.values(await leesGeopendeCadeaus(db)).reduce((a, b) => a + b, 0)
-  const telling = telPunten(pogingen, missies, stappen, instellingen, { rondes, beheerst, mijlpalen }, cadeaus)
+  const leerling = (await db.leerlingen.toArray())[0]
+  const spelling = spellingpunten(await db.spellingpogingen.toArray(), instellingen.tijdzone, bandVoor(leerling?.leerjaar ?? ''))
+  const telling = telPunten(pogingen, missies, stappen, instellingen, { rondes, beheerst, mijlpalen }, cadeaus, spelling)
   const ooit = await db.leesMeta('puntenOoit', 0)
   if (telling.totaal > ooit) await db.schrijfMeta('puntenOoit', telling.totaal)
   return { ...telling, totaal: Math.max(telling.totaal, ooit) }
@@ -74,6 +78,7 @@ export function puntenErbij(voor: Puntentelling, na: Puntentelling): Puntentelli
     strategie: na.strategie - voor.strategie,
     tafels: na.tafels - voor.tafels,
     dagcadeau: na.dagcadeau - voor.dagcadeau,
+    spelling: na.spelling - voor.spelling,
     totaal: Math.max(0, na.totaal - voor.totaal),
   }
 }

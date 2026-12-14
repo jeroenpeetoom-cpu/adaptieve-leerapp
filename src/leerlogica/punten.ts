@@ -23,6 +23,8 @@ export interface Puntentelling {
   tafels: number
   /** Het dagcadeau (spec dagcadeau): punten voor de app openen, groeiend met de reeks. */
   dagcadeau: number
+  /** Spelling (spec spelling, beslissing 13). */
+  spelling: number
   totaal: number
 }
 
@@ -38,6 +40,7 @@ export function telPunten(
   instellingen: Instellingen,
   tafels: { rondes: number; beheerst: number; mijlpalen?: number } = { rondes: 0, beheerst: 0 },
   dagcadeau = 0,
+  spelling = 0,
 ): Puntentelling {
   const codewoorden = pogingen.filter((p) => p.oordeel === 'goed' && p.hulp === 'vrij opgehaald' && !p.antwoordZelfToegevoegd).length
   let zelf = 0
@@ -61,8 +64,9 @@ export function telPunten(
     strategie: strategiestappen * PUNTEN.strategiestap,
     tafels: tafels.rondes * PUNTEN.tafelronde + tafels.beheerst * PUNTEN.tafelBeheerst + (tafels.mijlpalen ?? 0),
     dagcadeau,
+    spelling,
   }
-  return { ...t, totaal: t.missies + t.codewoorden + t.zelfTeruggehaald + t.laterNogGeweten + t.strategie + t.tafels + t.dagcadeau }
+  return { ...t, totaal: t.missies + t.codewoorden + t.zelfTeruggehaald + t.laterNogGeweten + t.strategie + t.tafels + t.dagcadeau + t.spelling }
 }
 
 export const RANGEN = [

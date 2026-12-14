@@ -24,6 +24,8 @@ export interface Spellingpoging {
   /** Bij de reflectie: koos of benoemde het kind de denkstap die past (bewijs van expliciete kennis)? */
   denkstap?: boolean
   zeker?: 'zeker' | 'twijfel'
+  /** De les waar deze poging bij hoort (voor punten: een afgeronde les telt als volhouden). */
+  lesId?: string
   tijdstip: string
 }
 
@@ -355,4 +357,32 @@ export function denkstapOpties(doel: Vaardigheid, variant: number): { tekst: str
 /** De strategievraag na het spellen, in een paar formuleringen: nooit twee keer achter elkaar dezelfde. */
 export function spellingReflectievraag(variant: number): string {
   return ['Wat deed je in je hoofd?', 'Hoe kwam je bij deze spelling?', 'Welke aanwijzing gebruikte je?'][variant % 3]
+}
+
+// ── Punten ───────────────────────────────────────────────────────────────────
+
+/**
+ * Punten voor spelling (spec spelling, beslissing 13), zoals bij woorden en tafels: volhouden (een les afgemaakt,
+ * de instapcheck gedaan) en vooruitgang (zelf goed geschreven, een vaardigheid die zelfstandig gaat, transfer,
+ * onderhoud). Geen punten voor snelheid of een reeks.
+ */
+export const SPELLINGPUNTEN = { instap: 20, les: 10, zelfGoed: 1, zelfstandig: 25, transfer: 50, onderhoud: 25 } as const
+/** Een les telt als afgemaakt vanaf zoveel woorden. */
+export const WOORDEN_VOOR_VOLLE_LES = 4
+
+export function spellingpunten(pogingen: Spellingpoging[], tijdzone: string, band: Band): number {
+  const P = SPELLINGPUNTEN
+  const perLes = new Map<string, number>()
+  for (const p of pogingen) if (p.lesId) perLes.set(p.lesId, (perLes.get(p.lesId) ?? 0) + 1)
+  const lessen = [...perLes.values()].filter((n) => n >= WOORDEN_VOOR_VOLLE_LES).length
+  const zelfGoed = pogingen.filter((p) => p.vorm !== 'probe' && p.vorm !== 'school' && p.goed && !p.hint).length
+  const instap = pogingen.some((p) => p.vorm === 'probe') && instapwoorden(band, pogingen).length === 0 ? P.instap : 0
+  let stappen = 0
+  for (const s of spellingprofiel(pogingen, tijdzone).vaardigheden) {
+    const r = rang(s.status)
+    if (r >= rang('zelfstandig')) stappen += P.zelfstandig
+    if (r >= rang('transfer gezien')) stappen += P.transfer
+    if (r >= rang('onderhoud')) stappen += P.onderhoud
+  }
+  return instap + lessen * P.les + zelfGoed * P.zelfGoed + stappen
 }
