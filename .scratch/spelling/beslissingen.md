@@ -12,3 +12,8 @@
 10. **Voor ouders** een uitklapblok met per vaardigheid status, de vier soorten bewijs en de laatste voorbeelden. Geen niveau, geen label, geen snelheid of reeks als bewijs.
 
 Nog te testen met de kinderen: of de startwaarden kloppen, of de instapcheck niet te lang is (12 woorden), of de Samsung-toetsenbordsuggesties uit moeten (die kunnen de spelling verbeteren).
+
+## Na het nalopen van de woordenbank (Jeroen, 14 dec)
+
+11. **Woordenbank aangepast**: strand uit "Elke klank horen" (eind-d klinkt als t), plant als modelwoord en uitleg dat klank en letter niet altijd één-op-één zijn; -ig/-lijk als vaste woorddelen die je onthoudt (geen "hoor je ug/luk"); verkleinwoorden: "lange klinker of tweeklank", leerdoel beperkt tot -je, -tje, -pje en -etje; d/t en b/p compleet met p-contrasten (lamp, kip) en rib; zinnen bij ijs en brood verbeterd; werkwoorden afgebakend tot ik-vorm tegenover hij/zij/het in de tegenwoordige tijd; geen apostrof-hulp bij auto.
+12. **Zelfreflectie per woord** (vervangt de ene reflectievraag na de les uit beslissing 8): eerst zelf spellen zonder het woord te zien, dan "Hoe zeker ben je?" en "Wat deed je in je hoofd?" (de passende denkstap tussen andere), dan feedback met kalibratie ("Je was er zeker van, maar…") en de denkstap die hier helpt. Na een fout: het woord bekijken, dan verdwijnt het en schrijft het kind het uit het geheugen. Later in de les komt een ander woord met hetzelfde patroon. Aan het eind: "Als je zeker was, had je het x van de y keer goed." In de instapcheck geen reflectie (geen les).

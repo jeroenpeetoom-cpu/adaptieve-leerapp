@@ -2338,9 +2338,12 @@ button.regelvak:disabled {
 .spellingknoppen .knop {
   flex: 1;
 }
-.twijfelknop.gekozen {
-  border-color: var(--hint);
+.spellingreflectie .gekozen {
+  border-color: var(--actie);
   background: var(--actie-zacht);
+}
+.spellingwoord {
+  font-size: 1.5rem;
 }
 .spellingdoel {
   font-size: 1.1rem;

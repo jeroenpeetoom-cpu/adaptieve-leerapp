@@ -58,7 +58,7 @@ describe('de woordenbank', () => {
       verkleinwoord: ['balletje', 'baltje'],
       samenstelling: ['handdoek', 'handoek'],
       'ww-dt': ['vindt', 'vind'],
-      'klank-teken': ['strand', 'stand'],
+      'klank-teken': ['plant', 'pant'],
     }
     for (const v of VAARDIGHEDEN) {
       const [doel, fout] = voorbeeld[v.id]

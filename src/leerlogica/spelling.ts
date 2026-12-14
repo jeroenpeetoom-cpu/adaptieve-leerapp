@@ -352,7 +352,7 @@ export function denkstapOpties(doel: Vaardigheid, variant: number): { tekst: str
   return [...opties.slice(draai), ...opties.slice(0, draai), { tekst: 'Ik wist het gewoon', past: false }]
 }
 
-/** De reflectievraag na de les, in een paar formuleringen: nooit twee keer achter elkaar dezelfde. */
+/** De strategievraag na het spellen, in een paar formuleringen: nooit twee keer achter elkaar dezelfde. */
 export function spellingReflectievraag(variant: number): string {
-  return ['Welke aanwijzing hielp je het meest?', 'Wat deed je in je hoofd als je twijfelde?', 'Hoe kwam je bij de goede spelling?'][variant % 3]
+  return ['Wat deed je in je hoofd?', 'Hoe kwam je bij deze spelling?', 'Welke aanwijzing gebruikte je?'][variant % 3]
 }
